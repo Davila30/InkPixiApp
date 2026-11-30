@@ -246,22 +246,6 @@ private fun ProfileHeaderCard(profile: ArtistProfile) {
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
-                    if (profile.isOpenToWork) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Box(
-                                modifier = Modifier
-                                    .size(8.dp)
-                                    .background(OpenGreen, CircleShape)
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(
-                                text = "Abierto a nuevos proyectos",
-                                style = MaterialTheme.typography.bodySmall,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                        }
-                    }
                 }
             }
 
@@ -302,15 +286,10 @@ private fun ProfileHeaderCard(profile: ArtistProfile) {
                 Text("Seguir +", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Medium)
             }
 
-            // Pie: ubicación · idiomas · web
+            // Pie: ubicación
             Text(
                 text = buildAnnotatedString {
                     append(profile.location)
-                    profile.languages.forEach { append(" · $it") }
-                    append(" · ")
-                    withStyle(SpanStyle(color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)) {
-                        append("${profile.website} ↗")
-                    }
                 },
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -361,24 +340,24 @@ private fun GalleryHeader() {
     }
 }
 
-@Preview(showBackground = true, showSystemUi = true)
-@Composable
-fun ProfileScreenPreview() {
-    InkPikiTheme {
-        ProfileScreen(
-            viewModel = ProfileViewModel(),
-            onNavigateToHome = {}
-        )
-    }
-}
+//@Preview(showBackground = true, showSystemUi = true)
+//@Composable
+//fun ProfileScreenPreview() {
+//    InkPikiTheme {
+//        ProfileScreen(
+//            viewModel = ProfileViewModel(),
+//            onNavigateToHome = {}
+//        )
+//    }
+//}
 
-@Preview(showBackground = true, widthDp = 800, heightDp = 400)
-@Composable
-fun ProfileScreenLandscapePreview() {
-    InkPikiTheme {
-        ProfileScreen(
-            viewModel = ProfileViewModel(),
-            onNavigateToHome = {}
-        )
-    }
-}
+//@Preview(showBackground = true, widthDp = 800, heightDp = 400)
+//@Composable
+//fun ProfileScreenLandscapePreview() {
+//    InkPikiTheme {
+//        ProfileScreen(
+//            viewModel = ProfileViewModel(),
+//            onNavigateToHome = {}
+//        )
+//    }
+//}
