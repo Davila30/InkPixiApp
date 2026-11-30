@@ -56,7 +56,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.example.inkpiki.home.HomeTopBar
+//import com.example.inkpiki.home.HomeTopBar
 import com.example.inkpiki.ui.components.ArtworkCard
 import com.example.inkpiki.ui.components.InkPixiBottomNavigation
 import com.example.inkpiki.ui.theme.Cream
@@ -74,7 +74,7 @@ fun ProfileScreen(
     val artworks = viewModel.artworks
 
     Scaffold(
-        topBar = { HomeTopBar() },
+        //topBar = { HomeTopBar() },
         bottomBar = {
             InkPixiBottomNavigation(
                 currentRoute = "profile",

@@ -1,19 +1,20 @@
 package com.example.inkpiki.ui.components
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.gestures.snapping.SnapPosition
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import com.example.inkpiki.R
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Explore
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
@@ -21,12 +22,22 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.inkpiki.ui.theme.DarkPurple
 import com.example.inkpiki.ui.theme.Darkviolet
+import com.example.test.explore
+import com.example.test.home
+import com.example.test.person
 
 @Composable
 fun InkPixiLogo(modifier: Modifier = Modifier) {
-    Image(painter = painterResource(id = R.drawable.inkpixilogo),
-        contentDescription = "logo de InkPixi",
-        modifier = modifier.size(80.dp))
+    Box(
+        modifier = modifier.fillMaxWidth(),
+        contentAlignment = Alignment.Center
+    ) {
+        Image(
+            painter = painterResource(id = R.drawable.inkpixilogo),
+            contentDescription = "logo de InkPixi",
+            modifier = modifier.size(65.dp)
+        )
+    }
 }
 @Composable
 fun InkPixiBottomNavigation(
@@ -51,7 +62,12 @@ fun InkPixiBottomNavigation(
         NavigationBarItem(
             selected = currentRoute == "home",
             onClick = onNavigateHome,
-            icon = { Icon(Icons.Default.Home, contentDescription = "Inicio") },
+            {
+                Icon(
+                    imageVector = home,
+                    contentDescription = "Inicio"
+                )
+            },
             label = { Text("Inicio") },
             colors = navItemColors
         )
@@ -59,7 +75,12 @@ fun InkPixiBottomNavigation(
         NavigationBarItem(
             selected = currentRoute == "explore",
             onClick = onNavigateExplore,
-            icon = { Icon(Icons.Default.Explore, contentDescription = "Explorar") },
+            {
+                Icon(
+                    imageVector = explore,
+                    contentDescription = "Explorar más obras"
+                )
+            },
             label = { Text("Explorar") },
             colors = navItemColors
         )
@@ -67,14 +88,19 @@ fun InkPixiBottomNavigation(
         NavigationBarItem(
             selected = currentRoute == "profile",
             onClick = onNavigateProfile,
-            icon = { Icon(Icons.Default.Person, contentDescription = "Perfil") },
+            {
+                Icon(
+                    imageVector = person,
+                    contentDescription = "Perfil"
+                )
+            },
             label = { Text("Perfil") },
             colors = navItemColors
         )
     }
 }
 
-@Preview(showBackground = true)
+/*@Preview(showBackground = true)
 @Composable
 fun InkPixiBottomNavigationProfilePreview() {
     InkPixiBottomNavigation(
@@ -83,4 +109,4 @@ fun InkPixiBottomNavigationProfilePreview() {
         onNavigateExplore = {},
         onNavigateProfile = {}
     )
-}
+}*/

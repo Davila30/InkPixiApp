@@ -1,13 +1,11 @@
 package com.example.inkpiki.ui.components
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -25,6 +23,8 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.inkpiki.ui.theme.InkPikiTheme
+import com.example.test.close
+import com.example.test.search
 
 // Barra de búsqueda reutilizable (estilo del mockup de "Explorar").
 // No guarda el texto: lo recibe y avisa de los cambios (state hoisting),
@@ -46,13 +46,19 @@ fun InkPixiSearchBar(
         singleLine = true,
         placeholder = { Text(placeholder) },
         leadingIcon = {
-            Icon(imageVector = Icons.Filled.Search, contentDescription = null)
+            Icon(
+                imageVector = search,
+                contentDescription = "Buscar"
+            )
         },
         trailingIcon = {
             // La X solo aparece cuando hay texto
             if (query.isNotEmpty()) {
                 IconButton(onClick = { onQueryChange("") }) {
-                    Icon(imageVector = Icons.Filled.Close, contentDescription = "Borrar búsqueda")
+                    Icon(
+                        imageVector = close,
+                        contentDescription = "Cerrar"
+                    )
                 }
             }
         },
