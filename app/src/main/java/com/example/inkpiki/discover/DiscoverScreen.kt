@@ -1,0 +1,82 @@
+package com.example.inkpiki.discover
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.example.inkpiki.home.HomeTopBar
+import com.example.inkpiki.ui.components.ArtworkCard
+import com.example.inkpiki.ui.components.InkPixiBottomNavigation
+import com.example.inkpiki.ui.components.InkPixiSearchBar
+import com.example.inkpiki.ui.theme.InkPikiTheme
+
+@Composable
+fun DiscoverScreen(
+    viewModel: DiscoverViewModel = remember { DiscoverViewModel() },
+    onNavigateToHome: () -> Unit,
+    onNavigateToProfile: () -> Unit,
+    onArtworkClick: (String) -> Unit = {}
+) {
+    val artworks = viewModel.artworks
+
+    Scaffold(
+        topBar = { HomeTopBar(onProfileClick = onNavigateToProfile) },
+        bottomBar = {
+            InkPixiBottomNavigation(
+                currentRoute = "explore",
+                onNavigateHome = onNavigateToHome,
+                onNavigateExplore = { }, // ya estamos en Explorar
+                onNavigateProfile = onNavigateToProfile
+            )
+        }
+    ) { paddingValues ->
+        // Cuadrícula de 2 columnas, igual que en Home
+        LazyVerticalGrid(
+            columns = GridCells.Fixed(2),
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(paddingValues)
+                .background(MaterialTheme.colorScheme.background),
+            contentPadding = PaddingValues(start = 24.dp, end = 24.dp, bottom = 24.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            // (provisional) aquí irán el buscador y las obras
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                Text(
+                    text = "Explorar arte",
+                    style = MaterialTheme.typography.headlineMedium,
+                    modifier = Modifier.padding(top = 24.dp)
+                )
+            }
+        }
+    }
+}
+
+@Preview(showBackground = true, showSystemUi = true)
+@Composable
+fun DiscoverScreenPreview() {
+    InkPikiTheme {
+        DiscoverScreen(
+            viewModel = DiscoverViewModel(),
+            onNavigateToHome = {},
+            onNavigateToProfile = {}
+        )
+    }
+}
