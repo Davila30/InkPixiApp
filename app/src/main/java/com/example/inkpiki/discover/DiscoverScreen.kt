@@ -65,6 +65,24 @@ fun DiscoverScreen(
                 )
             }
 
+            // 2) Obras (al pulsar una vamos a su detalle)
+            if (artworks.isEmpty()) {
+                item(span = { GridItemSpan(maxLineSpan) }) {
+                    Text(
+                        text = "Todavía no hay obras que explorar",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(vertical = 16.dp)
+                    )
+                }
+            } else {
+                items(artworks, key = { it.id }) { artwork ->
+                    ArtworkCard(
+                        artwork = artwork,
+                        onClick = { onArtworkClick(artwork.id) }
+                    )
+                }
+            }
         }
     }
 }
