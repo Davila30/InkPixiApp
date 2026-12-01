@@ -57,15 +57,38 @@ fun DiscoverScreen(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            // (provisional) aquí irán el buscador y las obras
+            // 1) Título y barra de búsqueda ocupando las 2 columnas
             item(span = { GridItemSpan(maxLineSpan) }) {
-                Text(
-                    text = "Explorar arte",
-                    style = MaterialTheme.typography.headlineMedium,
-                    modifier = Modifier.padding(top = 24.dp)
+                DiscoverHeader(
+                    query = viewModel.query,
+                    onQueryChange = { viewModel.onQueryChange(it) }
                 )
             }
+
         }
+    }
+}
+
+@Composable
+private fun DiscoverHeader(
+    query: String,
+    onQueryChange: (String) -> Unit
+) {
+    Column(
+        modifier = Modifier.padding(top = 24.dp, bottom = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        Text(
+            text = "Explorar arte",
+            fontSize = 32.sp,
+            fontWeight = FontWeight.Bold,
+            lineHeight = 36.sp,
+            color = MaterialTheme.colorScheme.onBackground
+        )
+        InkPixiSearchBar(
+            query = query,
+            onQueryChange = onQueryChange
+        )
     }
 }
 
