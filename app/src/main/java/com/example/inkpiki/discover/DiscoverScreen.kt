@@ -20,7 +20,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.inkpiki.home.HomeTopBar
 import com.example.inkpiki.ui.components.ArtworkCard
 import com.example.inkpiki.ui.components.InkPixiBottomNavigation
 import com.example.inkpiki.ui.components.InkPixiSearchBar
@@ -36,7 +35,7 @@ fun DiscoverScreen(
     val artworks = viewModel.artworks
 
     Scaffold(
-        topBar = { HomeTopBar(onProfileClick = onNavigateToProfile) },
+        // topBar = { HomeTopBar(onProfileClick = onNavigateToProfile) }, // quitado provisionalmente, igual que en Home y Perfil
         bottomBar = {
             InkPixiBottomNavigation(
                 currentRoute = "explore",
@@ -110,14 +109,14 @@ private fun DiscoverHeader(
     }
 }
 
-@Preview(showBackground = true, showSystemUi = true)
-@Composable
-fun DiscoverScreenPreview() {
-    InkPikiTheme {
-        DiscoverScreen(
-            viewModel = DiscoverViewModel(),
-            onNavigateToHome = {},
-            onNavigateToProfile = {}
-        )
-    }
-}
+//@Preview(showBackground = true, showSystemUi = true)
+//@Composable
+//fun DiscoverScreenPreview() {
+//    InkPikiTheme {
+//       DiscoverScreen(
+//            viewModel = DiscoverViewModel(),
+//            onNavigateToHome = {},
+//            onNavigateToProfile = {}
+//        )
+//    }
+//}

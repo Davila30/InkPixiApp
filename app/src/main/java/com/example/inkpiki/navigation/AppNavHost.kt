@@ -7,6 +7,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.inkpiki.artDetails.ArtworkDetailScreen
+import com.example.inkpiki.discover.DiscoverScreen
 import com.example.inkpiki.features.auth.presentation.login.LoginScreen
 import com.example.inkpiki.features.auth.presentation.register.RegisterScreen
 import com.example.inkpiki.home.HomeScreen // NUEVO: ya no usamos el catálogo provisional
@@ -16,6 +17,16 @@ import com.example.inkpiki.profile.ProfileScreen // NUEVO
 fun AppNavHost() {
     // El navController pa mover de pantalla a pantalla
     val navController = rememberNavController()
+
+    // Cambio de pestaña de la barra inferior (Inicio / Explorar / Perfil):
+    // no apila pantallas repetidas y el gesto atrás vuelve siempre a Home
+    val navigateToTab: (String) -> Unit = { route ->
+        navController.navigate(route) {
+            popUpTo(Routes.HOME) { saveState = true }
+            launchSingleTop = true
+            restoreState = true
+        }
+    }
 
     // startDestination = la primera pantalla que se ve (el login)
     NavHost(navController = navController, startDestination = Routes.LOGIN) {
@@ -44,12 +55,25 @@ fun AppNavHost() {
             )
         }
 
-        // Home: ahora es la pantalla real, con la barra de búsqueda y la lista de obras
+        // Home: pantalla real, con la barra de búsqueda y la lista de obras
         composable(Routes.HOME) {
             HomeScreen(
-                // Pestaña Perfil de la barra inferior
-                onNavigateToProfile = { navController.navigate(Routes.PROFILE) },
+                onNavigateToHome = { navigateToTab(Routes.HOME) },
+                onNavigateToExplore = { navigateToTab(Routes.DISCOVER) },
+                onNavigateToProfile = { navigateToTab(Routes.PROFILE) },
                 // Al pulsar una obra vamos a su detalle pasando el id
+                onArtworkClick = { artworkId ->
+                    navController.navigate(Routes.artworkDetail(artworkId))
+                }
+            )
+        }
+
+        // Explorar: buscador (todavía sin filtrar) y cuadrícula de obras
+        composable(Routes.DISCOVER) {
+            DiscoverScreen(
+                onNavigateToHome = { navigateToTab(Routes.HOME) },
+                onNavigateToProfile = { navigateToTab(Routes.PROFILE) },
+                // Al pulsar una obra vamos a su detalle (y atrás vuelve a Explorar)
                 onArtworkClick = { artworkId ->
                     navController.navigate(Routes.artworkDetail(artworkId))
                 }
@@ -59,8 +83,8 @@ fun AppNavHost() {
         // Perfil del artista: cabecera, pestañas y galería de obras
         composable(Routes.PROFILE) {
             ProfileScreen(
-                // Pestaña Inicio de la barra inferior: volvemos a Home
-                onNavigateToHome = { navController.popBackStack() },
+                onNavigateToHome = { navigateToTab(Routes.HOME) },
+                onNavigateToExplore = { navigateToTab(Routes.DISCOVER) },
                 // Al pulsar una obra vamos a su detalle (y atrás vuelve al perfil)
                 onArtworkClick = { artworkId ->
                     navController.navigate(Routes.artworkDetail(artworkId))
