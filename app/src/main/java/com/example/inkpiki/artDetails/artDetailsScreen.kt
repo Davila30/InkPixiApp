@@ -8,6 +8,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.outlined.Image
 
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -15,29 +16,44 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
+import coil3.compose.SubcomposeAsyncImage
 import com.example.inkpiki.ui.theme.DarkPurple
 import com.example.inkpiki.ui.theme.Darkviolet
 import com.example.inkpiki.ui.theme.Grey
 
 
-// Punto de entrada de la ruta: busca la obra por id y decide qué mostrar
+// Punto de entrada de la ruta: pide la obra a la API y decide qué mostrar
 @Composable
 fun ArtworkDetailScreen(
     artworkId: String,
-    onNavigateBack: () -> Unit // Ejecuta el popBackStack()
+    onNavigateBack: () -> Unit, // Ejecuta el popBackStack()
+    viewModel: DetailViewModel = hiltViewModel()
 ) {
-    val artwork = ArtworkMocks.findById(artworkId) // Datos mock hasta que haya API
+    // Se pide la obra al entrar en la pantalla (y otra vez si cambia el id)
+    LaunchedEffect(artworkId) {
+        viewModel.loadArtwork(artworkId)
+    }
 
-    if (artwork != null) {
+    val uiState by viewModel.uiState.collectAsState()
+    val artwork = uiState.artwork
+
+    if (uiState.isLoading) {
+        ArtworkStatus(onNavigateBack = onNavigateBack, isLoading = true)
+    } else if (artwork != null) {
         ArtworkDetailContent(artwork = artwork, onNavigateBack = onNavigateBack)
     } else {
-        ArtworkNotFound(onNavigateBack = onNavigateBack)
+        ArtworkStatus(
+            onNavigateBack = onNavigateBack,
+            message = uiState.errorMessage ?: "No se ha encontrado la obra"
+        )
     }
 }
 
@@ -86,10 +102,27 @@ private fun ArtworkDetailContent(
                     .height(300.dp)
                     .padding(16.dp)
                     .clip(RoundedCornerShape(16.dp))
-                    .background(Color.LightGray), // Placeholder de la imagen
+                    .background(Color.LightGray), // Fondo mientras carga la imagen
                 contentAlignment = Alignment.Center
             ) {
-
+                // Imagen de la obra con Coil: rueda mientras carga e icono si falla
+                SubcomposeAsyncImage(
+                    model = artwork.imageUrl,
+                    contentDescription = artwork.title,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize(),
+                    loading = {
+                        CircularProgressIndicator(color = Darkviolet)
+                    },
+                    error = {
+                        Icon(
+                            imageVector = Icons.Outlined.Image,
+                            contentDescription = null,
+                            tint = Color.Gray,
+                            modifier = Modifier.size(56.dp)
+                        )
+                    }
+                )
             }
             //Bloque de info de la obra
             Column(modifier = Modifier.padding(horizontal = 24.dp)) {
@@ -195,10 +228,14 @@ private fun ArtworkDetailContent(
     }
 }
 
-// Se muestra si llega un id que no existe en los datos
+// Se muestra mientras carga la obra, o con un mensaje si no existe o ha fallado la API
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun ArtworkNotFound(onNavigateBack: () -> Unit) {
+private fun ArtworkStatus(
+    onNavigateBack: () -> Unit,
+    isLoading: Boolean = false,
+    message: String = ""
+) {
     Scaffold(
         topBar = {
             TopAppBar(
@@ -227,7 +264,11 @@ private fun ArtworkNotFound(onNavigateBack: () -> Unit) {
                 .padding(paddingValues),
             contentAlignment = Alignment.Center
         ) {
-            Text("No se ha encontrado la obra", color = Color.DarkGray, fontSize = 16.sp)
+            if (isLoading) {
+                CircularProgressIndicator(color = Darkviolet)
+            } else {
+                Text(message, color = Color.DarkGray, fontSize = 16.sp)
+            }
         }
     }
 }
@@ -235,8 +276,9 @@ private fun ArtworkNotFound(onNavigateBack: () -> Unit) {
 @Preview(showBackground = true, showSystemUi = true)
 @Composable
 fun ArtworkDetailScreenPreview() {
-    ArtworkDetailScreen(
-        artworkId = "1",
+    // La vista previa no tiene API, así que usa una obra de prueba
+    ArtworkDetailContent(
+        artwork = ArtworkMocks.all.first(),
         onNavigateBack = { /* Simula el popBackStack */ }
     )
 }

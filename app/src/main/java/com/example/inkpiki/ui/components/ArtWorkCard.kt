@@ -9,9 +9,11 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import coil3.compose.SubcomposeAsyncImage
 import com.example.inkpiki.artDetails.Artwork
 
 @Composable
@@ -30,7 +32,7 @@ fun ArtworkCard(
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Column {
-            // Contenedor de la ilustración (placeholder hasta cargar URL con Coil)
+            // Imagen de la obra cargada desde la URL con Coil
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -38,11 +40,24 @@ fun ArtworkCard(
                     .background(MaterialTheme.colorScheme.primaryContainer),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(
-                    imageVector = Icons.Outlined.Image,
+                SubcomposeAsyncImage(
+                    model = artwork.imageUrl,
                     contentDescription = artwork.title,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(40.dp)
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize(),
+                    // Mientras se descarga sale una rueda de carga
+                    loading = {
+                        CircularProgressIndicator(modifier = Modifier.size(24.dp))
+                    },
+                    // Si falla (o no hay URL) sale el icono de imagen
+                    error = {
+                        Icon(
+                            imageVector = Icons.Outlined.Image,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(40.dp)
+                        )
+                    }
                 )
             }
 

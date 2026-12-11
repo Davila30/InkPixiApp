@@ -15,7 +15,8 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -25,6 +26,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.inkpiki.R
 import com.example.inkpiki.ui.components.ArtworkCard
 import com.example.inkpiki.ui.components.InkPixiBottomNavigation
@@ -34,13 +36,15 @@ import com.example.inkpiki.ui.theme.InkPikiTheme
 
 @Composable
 fun HomeScreen(
-    viewModel: homeViewModel = remember { homeViewModel() },
+    viewModel: homeViewModel = hiltViewModel(),
     onNavigateToHome: () -> Unit = {},
     onNavigateToExplore: () -> Unit = {},
     onNavigateToProfile: () -> Unit,
     onArtworkClick: (String) -> Unit = {}
 ) {
-    val artworks = viewModel.filteredArtworks
+    // Cada vez que cambia el estado del ViewModel la pantalla se vuelve a pintar
+    val uiState by viewModel.uiState.collectAsState()
+    val artworks = viewModel.filteredArtworks(uiState.artworks)
 
     Scaffold(
         topBar = { HomeTopBar(onProfileClick = onNavigateToProfile) },
@@ -93,7 +97,39 @@ fun HomeScreen(
                 }
             }
 
-            if (artworks.isEmpty()) {
+            if (uiState.isLoading) {
+                // Cargando las obras de la API
+                item(span = { GridItemSpan(maxLineSpan) }) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 32.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        CircularProgressIndicator()
+                    }
+                }
+            } else if (uiState.errorMessage != null) {
+                // Ha fallado la petición: se muestra el error y un botón para reintentar
+                item(span = { GridItemSpan(maxLineSpan) }) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 16.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text(
+                            text = uiState.errorMessage ?: "",
+                            fontSize = 14.sp,
+                            color = MaterialTheme.colorScheme.error
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Button(onClick = { viewModel.loadArtworks() }) {
+                            Text("Reintentar")
+                        }
+                    }
+                }
+            } else if (artworks.isEmpty()) {
                 item(span = { GridItemSpan(maxLineSpan) }) {
                     Text(
                         text = "No hay obras que coincidan con tu búsqueda",
@@ -195,13 +231,11 @@ fun FeaturedIllustrationsPlaceholder() {
     }
 }
 
-@Preview
+// La pantalla completa necesita Hilt, así que en la vista previa solo se ve la cabecera
+@Preview(showBackground = true)
 @Composable
-fun HomeScreenPreview() {
+fun HomeHeaderPreview() {
     InkPikiTheme {
-        HomeScreen(
-            viewModel = homeViewModel(),
-            onNavigateToProfile = {}
-        )
+        HomeHeader()
     }
 }
