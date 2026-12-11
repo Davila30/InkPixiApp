@@ -3,7 +3,9 @@ package com.example.inkpiki.home
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -44,7 +46,7 @@ fun HomeScreen(
 ) {
     // Cada vez que cambia el estado del ViewModel la pantalla se vuelve a pintar
     val uiState by viewModel.uiState.collectAsState()
-    val artworks = viewModel.filteredArtworks(uiState.artworks)
+    val artworks = uiState.artworks
 
     Scaffold(
         topBar = { HomeTopBar(onProfileClick = onNavigateToProfile) },
@@ -83,6 +85,11 @@ fun HomeScreen(
                         query = viewModel.query,
                         onQueryChange = { viewModel.onQueryChange(it) },
                         onSearch = { viewModel.onSearch() }
+                    )
+                    CategoryFilter(
+                        categories = uiState.categories,
+                        selectedCategory = uiState.selectedCategory,
+                        onCategoryClick = { viewModel.onCategoryClick(it) }
                     )
                     Spacer(modifier = Modifier.height(16.dp))
                     ActionButtons()
@@ -146,6 +153,32 @@ fun HomeScreen(
                     )
                 }
             }
+        }
+    }
+}
+
+// Fila de botones con las categorías de la API. Se puede deslizar a los lados
+@Composable
+fun CategoryFilter(
+    categories: List<String>,
+    selectedCategory: String?,
+    onCategoryClick: (String) -> Unit
+) {
+    if (categories.isEmpty()) return
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState())
+            .padding(top = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        categories.forEach { category ->
+            FilterChip(
+                selected = category == selectedCategory,
+                onClick = { onCategoryClick(category) },
+                label = { Text(category) }
+            )
         }
     }
 }

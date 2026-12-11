@@ -14,11 +14,13 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-// Estado de la pantalla Home: cargando, lista de obras o mensaje de error
+// Estado de la pantalla Home
 data class HomeUiState(
     val isLoading: Boolean = false,
     val artworks: List<Artwork> = emptyList(),
-    val errorMessage: String? = null
+    val errorMessage: String? = null,
+    val categories: List<String> = emptyList(), // Vienen de GET /api/categories
+    val selectedCategory: String? = null // null = todas las categorías
 )
 
 @HiltViewModel
@@ -26,6 +28,7 @@ class homeViewModel @Inject constructor(
     private val repository: ArtworkRepository
 ) : ViewModel() {
 
+    // _uiState solo se cambia aquí dentro; la pantalla lee uiState, que no se puede modificar
     private val _uiState = MutableStateFlow(HomeUiState())
     val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
 
@@ -33,41 +36,58 @@ class homeViewModel @Inject constructor(
     var query by mutableStateOf("")
         private set
 
+    // Al crear el ViewModel se piden las categorías y las obras
     init {
+        loadCategories()
         loadArtworks()
     }
 
-    // Pide las obras a la API
+    // Pide las obras a la API con la búsqueda y la categoría elegidas
     fun loadArtworks() {
+        val search = query.trim().ifEmpty { null }
+        val category = _uiState.value.selectedCategory
+
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(isLoading = true, errorMessage = null)
 
-            repository.getArtworks()
+            repository.getArtworks(search = search, category = category)
                 .onSuccess { artworks ->
-                    _uiState.value = HomeUiState(artworks = artworks)
+                    _uiState.value = _uiState.value.copy(isLoading = false, artworks = artworks)
                 }
                 .onFailure { error ->
-                    _uiState.value = HomeUiState(errorMessage = error.message)
+                    _uiState.value = _uiState.value.copy(isLoading = false, artworks = emptyList(), errorMessage = error.message)
                 }
         }
     }
 
-    // Obras que coinciden con lo escrito en la barra (de las que ya se han cargado)
-    fun filteredArtworks(artworks: List<Artwork>): List<Artwork> {
-        val text = query.trim()
-        if (text.isEmpty()) return artworks
-        return artworks.filter { artwork ->
-            artwork.title.contains(text, ignoreCase = true) ||
-                    artwork.authorName.contains(text, ignoreCase = true) ||
-                    artwork.category.contains(text, ignoreCase = true)
+    // Pide las categorías para los botones del filtro. Si falla, el filtro no se muestra
+    private fun loadCategories() {
+        viewModelScope.launch {
+            repository.getCategories().onSuccess { names ->
+                _uiState.value = _uiState.value.copy(categories = names)
+            }
         }
     }
 
+    // Se llama cada vez que el usuario escribe en el buscador
     fun onQueryChange(newQuery: String) {
         query = newQuery
+        // Si se borra el texto (por ejemplo con la X) se vuelve a cargar todo
+        if (newQuery.isEmpty()) {
+            loadArtworks()
+        }
     }
 
+    // Al pulsar buscar en el teclado
     fun onSearch() {
-        // Aquí irá la búsqueda en la API
+        loadArtworks()
+    }
+
+    // Al pulsar una categoría: si ya estaba elegida se quita el filtro
+    fun onCategoryClick(category: String) {
+        val current = _uiState.value.selectedCategory
+        val newCategory = if (current == category) null else category
+        _uiState.value = _uiState.value.copy(selectedCategory = newCategory)
+        loadArtworks()
     }
 }
