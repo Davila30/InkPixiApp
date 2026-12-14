@@ -18,6 +18,8 @@ class RegisterViewModel @Inject constructor(
     var username by mutableStateOf("")
     var email by mutableStateOf("")
     var password by mutableStateOf("")
+    // Lo que se escribe en el campo "Confirma tu contraseña"
+    var confirmPassword by mutableStateOf("")
     var acceptTerms by mutableStateOf(false)
 
     var errorMessage by mutableStateOf("")
@@ -34,6 +36,11 @@ class RegisterViewModel @Inject constructor(
         }
         if (password.length < 6) {
             errorMessage = "La contraseña debe tener al menos 6 caracteres"
+            return
+        }
+        // Las dos contraseñas tienen que ser iguales
+        if (password != confirmPassword) {
+            errorMessage = "Las contraseñas no coinciden"
             return
         }
         if (!acceptTerms) {
