@@ -1,6 +1,7 @@
 package com.example.inkpiki.core.di
 
 
+import com.example.inkpiki.artDetails.data.ArtworkApiService
 import com.example.inkpiki.features.auth.data.AuthRemoteDatasource
 import com.example.inkpiki.features.auth.data.InkPixiAuthApi
 import com.example.inkpiki.features.auth.data.UserSession
@@ -58,5 +59,12 @@ class NetworkModule {
     @Singleton
     fun provideInkPixiAuthApi(retrofit: Retrofit): InkPixiAuthApi {
         return retrofit.create<InkPixiAuthApi>()
+    }
+
+    @Provides
+    @Singleton
+    // Hilt crea el servicio de obras con el Retrofit de arriba
+    fun provideArtworkApiService(retrofit: Retrofit): ArtworkApiService {
+        return retrofit.create<ArtworkApiService>()
     }
 }
