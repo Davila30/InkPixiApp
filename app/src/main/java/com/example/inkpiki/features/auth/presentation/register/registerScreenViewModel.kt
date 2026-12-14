@@ -4,39 +4,54 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.inkpiki.features.auth.data.AuthRemoteDatasource
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.launch
+import javax.inject.Inject
 
-class RegisterViewModel : ViewModel() {
+@HiltViewModel
+class RegisterViewModel @Inject constructor(
+    private val authDatasource: AuthRemoteDatasource
+) : ViewModel() {
 
-    // Lo que escribe el usuario. mutableStateOf pa q actualize solo.
     var username by mutableStateOf("")
     var email by mutableStateOf("")
     var password by mutableStateOf("")
     var acceptTerms by mutableStateOf(false)
 
-    // Mensaje de error que se muestra en rojo
     var errorMessage by mutableStateOf("")
+    var isLoading by mutableStateOf(false)
 
-    // Comprueba los datos. Devuelve true si todo está bien.
-    fun onRegisterClick(): Boolean {
+    fun onRegisterClick(onSuccess: () -> Unit) {
         if (username.isBlank() || email.isBlank() || password.isBlank()) {
             errorMessage = "Rellena todos los campos"
-            return false
+            return
         }
         if (!email.contains("@")) {
             errorMessage = "El correo no es válido"
-            return false
+            return
         }
-        if (password.length < 6) { //podemos meter mas requisitos
+        if (password.length < 6) {
             errorMessage = "La contraseña debe tener al menos 6 caracteres"
-            return false
+            return
         }
         if (!acceptTerms) {
             errorMessage = "Debes aceptar los términos"
-            return false
+            return
         }
-        // Todo correcto: limpiamos el error
-        // Luego con la API se guarda aqui
-        errorMessage = ""
-        return true
+
+        viewModelScope.launch {
+            isLoading = true
+            errorMessage = ""
+            val result = authDatasource.register(username, email, password)
+            isLoading = false
+
+            result.onSuccess {
+                onSuccess()
+            }.onFailure { error ->
+                errorMessage = error.message ?: "Error al registrar"
+            }
+        }
     }
 }
