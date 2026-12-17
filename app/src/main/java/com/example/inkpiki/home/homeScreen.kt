@@ -49,7 +49,7 @@ fun HomeScreen(
     val artworks = uiState.artworks
 
     Scaffold(
-        topBar = { HomeTopBar(onProfileClick = onNavigateToProfile) },
+        //topBar = { HomeTopBar(onProfileClick = onNavigateToProfile) },
         bottomBar = {
             InkPixiBottomNavigation(
                 currentRoute = "home",
@@ -58,15 +58,8 @@ fun HomeScreen(
                 onNavigateProfile = onNavigateToProfile
             )
         },
-        floatingActionButton = {
-            FloatingActionButton(
-                onClick = { },
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary
-            ) {
-            }
-        }
-    ) { paddingValues ->
+
+        ) { paddingValues ->
         LazyVerticalGrid(
             columns = GridCells.Fixed(2),
             modifier = Modifier
@@ -183,7 +176,7 @@ fun CategoryFilter(
     }
 }
 
-@Composable
+/*@Composable
 fun HomeTopBar(onProfileClick: () -> Unit = {}) {
     Row(
         modifier = Modifier
@@ -203,10 +196,13 @@ fun HomeTopBar(onProfileClick: () -> Unit = {}) {
         ) {
         }
     }
-}
+}*/
 
 @Composable
 fun HomeHeader() {
+    InkPixiLogo(
+
+    )
     Text(
         text = "Hoy, déjate llevar por una idea.",
         fontSize = 32.sp,
