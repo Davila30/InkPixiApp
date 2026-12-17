@@ -1,23 +1,55 @@
 package com.example.inkpiki.artDetails.data
 
 import com.example.inkpiki.artDetails.Artwork
+import com.example.inkpiki.features.auth.data.AuthRemoteDatasource
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.MultipartBody
+import okhttp3.RequestBody.Companion.toRequestBody
+import org.json.JSONObject
 import retrofit2.HttpException
 import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
 
+// Imagen ya preparada para subir: sus bytes, su tipo (image/jpeg, image/png o image/webp) y un nombre
+class ImageUpload(
+    val bytes: ByteArray,
+    val mimeType: String,
+    val fileName: String
+)
+
 // Intermediario entre los ViewModel y la API.
 // Pasa los datos de la API al modelo Artwork de la app y convierte los fallos en mensajes claros.
 @Singleton
 class ArtworkRepository @Inject constructor(
-    private val api: ArtworkApiService
+    private val api: ArtworkApiService,
+    private val auth: AuthRemoteDatasource
 ) {
+
+    // Contador que sube cada vez que se crea, edita o borra una obra. Las pantallas con listas
+    // (Inicio, Explorar y Perfil) lo observan y vuelven a pedir los datos a la API.
+    private val _changes = MutableStateFlow(0)
+    val changes: StateFlow<Int> = _changes.asStateFlow()
+
+    private fun notifyChange() {
+        _changes.value = _changes.value + 1
+    }
+
+    // Id del usuario con la sesión iniciada (null si no hay sesión)
+    suspend fun currentUserId(): Int? = auth.user.first().getOrNull()?.id
 
     // Lista de obras. search y category son opcionales (null = sin filtro)
     suspend fun getArtworks(search: String? = null, category: String? = null): Result<List<Artwork>> {
         return try {
             val response = api.getArtworks(search = search, category = category)
             Result.success(response.data.map { it.toArtwork() })
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Result.failure(Exception(errorMessage(e)))
         }
@@ -29,40 +61,158 @@ class ArtworkRepository @Inject constructor(
         val numericId = id.toIntOrNull() ?: return Result.failure(Exception("Obra no encontrada"))
         return try {
             Result.success(api.getArtwork(numericId).toArtwork())
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Result.failure(Exception(errorMessage(e)))
         }
     }
 
-    // Nombres de las categorías para el filtro
+    // Nombres de las categorías para el filtro y para el formulario
     suspend fun getCategories(): Result<List<String>> {
         return try {
             Result.success(api.getCategories().map { it.name })
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Result.failure(Exception(errorMessage(e)))
         }
     }
 
-    // Elige el mensaje según el tipo de fallo: 404, otro error del servidor o sin conexión
+    // Publica una obra nueva: la imagen se sube como archivo (multipart), no como texto
+    suspend fun createArtwork(
+        title: String,
+        description: String,
+        categories: List<String>,
+        image: ImageUpload
+    ): Result<Artwork> {
+        return try {
+            val parts = buildParts(title, description, categories, image)
+            val created = api.createArtwork(parts).toArtwork()
+            notifyChange()
+            Result.success(created)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Result.failure(Exception(errorMessage(e)))
+        }
+    }
+
+    // Edita una obra. Si image es null se conserva la imagen que ya tiene
+    suspend fun updateArtwork(
+        id: String,
+        title: String,
+        description: String,
+        categories: List<String>,
+        image: ImageUpload?
+    ): Result<Artwork> {
+        val numericId = id.toIntOrNull() ?: return Result.failure(Exception("Obra no encontrada"))
+        return try {
+            val parts = buildParts(title, description, categories, image)
+            val updated = api.updateArtwork(numericId, parts).toArtwork()
+            notifyChange()
+            Result.success(updated)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Result.failure(Exception(errorMessage(e)))
+        }
+    }
+
+    // Borra una obra (la API también borra su imagen de Cloudinary)
+    suspend fun deleteArtwork(id: String): Result<Unit> {
+        val numericId = id.toIntOrNull() ?: return Result.failure(Exception("Obra no encontrada"))
+        return try {
+            val response = api.deleteArtwork(numericId)
+            // Un 401, 403 o 404 no lanza excepción por sí solo: se convierte en HttpException
+            if (!response.isSuccessful) throw HttpException(response)
+            notifyChange()
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Result.failure(Exception(errorMessage(e)))
+        }
+    }
+
+    // Monta las partes del multipart/form-data: los campos de texto, "categories" repetido una vez
+    // por categoría y el archivo en el campo "image". Solo se añade lo que viene informado.
+    private fun buildParts(
+        title: String,
+        description: String,
+        categories: List<String>,
+        image: ImageUpload?
+    ): List<MultipartBody.Part> {
+        val parts = mutableListOf<MultipartBody.Part>()
+        parts.add(MultipartBody.Part.createFormData("title", title))
+        parts.add(MultipartBody.Part.createFormData("description", description))
+        categories.forEach { name ->
+            parts.add(MultipartBody.Part.createFormData("categories", name))
+        }
+        if (image != null) {
+            val body = image.bytes.toRequestBody(image.mimeType.toMediaType())
+            parts.add(MultipartBody.Part.createFormData("image", image.fileName, body))
+        }
+        return parts
+    }
+
+    // Elige el mensaje según el tipo de fallo
     private fun errorMessage(e: Exception): String {
         return when {
-            e is HttpException && e.code() == 404 -> "Obra no encontrada"
-            e is HttpException -> "Error del servidor (${e.code()})"
+            e is HttpException -> httpErrorMessage(e)
             e is IOException -> "No se pudo conectar con el servidor"
             else -> "Error inesperado"
+        }
+    }
+
+    private fun httpErrorMessage(e: HttpException): String {
+        val apiMessage = readApiMessage(e)
+        return when (e.code()) {
+            401 -> "Tu sesión ha caducado. Vuelve a iniciar sesión"
+            403 -> "Solo el autor de la obra puede hacer esto"
+            404 -> "Obra no encontrada"
+            else -> apiMessage ?: "Error del servidor (${e.code()})"
+        }
+    }
+
+    // Lee el mensaje que manda el backend: { status, message, errors: [{ field, message }] }.
+    // Si hay mensajes por campo se enseñan esos (son más concretos); si no, el message.
+    private fun readApiMessage(e: HttpException): String? {
+        return try {
+            val body = e.response()?.errorBody()?.string()
+            if (body.isNullOrBlank()) return null
+            val json = JSONObject(body)
+            val fieldMessages = mutableListOf<String>()
+            val errors = json.optJSONArray("errors")
+            if (errors != null) {
+                for (i in 0 until errors.length()) {
+                    val text = errors.optJSONObject(i)?.optString("message").orEmpty()
+                    if (text.isNotBlank() && text !in fieldMessages) fieldMessages.add(text)
+                }
+            }
+            if (fieldMessages.isNotEmpty()) {
+                fieldMessages.joinToString("\n")
+            } else {
+                json.optString("message").ifBlank { null }
+            }
+        } catch (_: Exception) {
+            null
         }
     }
 }
 
 // Convierte la obra de la API en el modelo que usan las pantallas
 fun ArtworkDto.toArtwork(): Artwork {
+    val allCategories = categories ?: emptyList()
     return Artwork(
         id = id.toString(),
         title = title,
         description = description ?: "",
         authorName = author ?: "Autor desconocido",
         imageUrl = imageUrl,
-        // La pantalla enseña una sola categoría: la primera
-        category = categories?.firstOrNull() ?: "Sin categoría"
+        // Las tarjetas enseñan una sola categoría: la primera
+        category = allCategories.firstOrNull() ?: "Sin categoría",
+        authorId = authorId,
+        categories = allCategories
     )
 }
