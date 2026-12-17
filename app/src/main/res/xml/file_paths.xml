@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Carpetas que el FileProvider puede compartir con la app de la cámara.
+     La foto se guarda en cache/camera/ y se borra sola cuando Android limpia la caché. -->
+<paths>
+    <cache-path name="camera" path="camera/" />
+</paths>
