@@ -2,6 +2,8 @@ package com.example.inkpiki.artDetails.data
 
 import com.example.inkpiki.artDetails.Artwork
 import com.example.inkpiki.features.auth.data.AuthRemoteDatasource
+import com.example.inkpiki.profile.ArtistProfile
+import com.example.inkpiki.profile.MyProfile
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -135,6 +137,17 @@ class ArtworkRepository @Inject constructor(
         }
     }
 
+    // Perfil del usuario con la sesión iniciada y sus obras (GET /api/users/me)
+    suspend fun getMyProfile(): Result<MyProfile> {
+        return try {
+            Result.success(api.getMyProfile().toMyProfile())
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Result.failure(Exception(errorMessage(e)))
+        }
+    }
+
     // Monta las partes del multipart/form-data: los campos de texto, "categories" repetido una vez
     // por categoría y el archivo en el campo "image". Solo se añade lo que viene informado.
     private fun buildParts(
@@ -214,5 +227,20 @@ fun ArtworkDto.toArtwork(): Artwork {
         category = allCategories.firstOrNull() ?: "Sin categoría",
         authorId = authorId,
         categories = allCategories
+    )
+}
+
+// Convierte el perfil de la API en los modelos del perfil
+fun MeDto.toMyProfile(): MyProfile {
+    return MyProfile(
+        profile = ArtistProfile(
+            fullName = fullName?.ifBlank { null } ?: username,
+            username = username,
+            location = location?.ifBlank { null },
+            bio = portfolio?.description?.ifBlank { null },
+            portfolioTitle = portfolio?.title?.ifBlank { null },
+            avatarUrl = avatarUrl
+        ),
+        artworks = (artworks ?: emptyList()).map { it.toArtwork() }
     )
 }

@@ -81,7 +81,7 @@ fun AppNavHost() {
             )
         }
 
-        // Perfil del artista: cabecera, pestañas y galería de obras
+        // Perfil del usuario: sus datos y sus obras vienen de la API
         composable(Routes.PROFILE) {
             ProfileScreen(
                 onNavigateToHome = { navigateToTab(Routes.HOME) },
@@ -89,6 +89,14 @@ fun AppNavHost() {
                 // Al pulsar una obra vamos a su detalle (y atrás vuelve al perfil)
                 onArtworkClick = { artworkId ->
                     navController.navigate(Routes.artworkDetail(artworkId))
+                },
+                // El botón + abre el formulario para publicar una obra
+                onCreateArtwork = { navController.navigate(Routes.ARTWORK_CREATE) },
+                // Al cerrar sesión se borra todo el historial y se vuelve al login
+                onLogout = {
+                    navController.navigate(Routes.LOGIN) {
+                        popUpTo(Routes.HOME) { inclusive = true }
+                    }
                 }
             )
         }
