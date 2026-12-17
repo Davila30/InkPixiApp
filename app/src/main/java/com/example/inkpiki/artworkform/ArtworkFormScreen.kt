@@ -1,300 +1,337 @@
-package com.example.inkpiki.artworkform
+package com.example.inkpiki.artDetails
 
-import android.net.Uri
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.PickVisualMediaRequest
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.outlined.Image
-import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
+
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.content.FileProvider
 import androidx.hilt.navigation.compose.hiltViewModel
-import coil3.compose.AsyncImage
-import java.io.File
+import coil3.compose.SubcomposeAsyncImage
+import com.example.inkpiki.ui.theme.DarkPurple
+import com.example.inkpiki.ui.theme.Darkviolet
+import com.example.inkpiki.ui.theme.Grey
 
-// Pantalla para publicar una obra nueva o editar una que ya existe (si la ruta lleva el id).
-// La imagen se elige de la galería (selector de fotos del sistema) o se hace con la cámara.
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+
+// Punto de entrada de la ruta: pide la obra a la API y decide qué mostrar
 @Composable
-fun ArtworkFormScreen(
-    onNavigateBack: () -> Unit,
-    viewModel: ArtworkFormViewModel = hiltViewModel()
+fun ArtworkDetailScreen(
+    artworkId: String,
+    onNavigateBack: () -> Unit, // Ejecuta el popBackStack()
+    onEdit: (String) -> Unit = {}, // Abre el formulario de editar con el id de la obra
+    viewModel: DetailViewModel = hiltViewModel()
 ) {
-    val state by viewModel.uiState.collectAsState()
-    val context = LocalContext.current
-
-    // Cuando la API guarda la obra, se cierra la pantalla y la anterior se refresca sola
-    LaunchedEffect(state.isSaved) {
-        if (state.isSaved) onNavigateBack()
+    // Se pide la obra al entrar en la pantalla (y otra vez si cambia el id o si se vuelve de editarla)
+    LaunchedEffect(artworkId) {
+        viewModel.loadArtwork(artworkId)
     }
 
-    // Galería: selector de fotos del sistema (no necesita permisos de almacenamiento)
-    val galleryLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.PickVisualMedia()
-    ) { uri: Uri? ->
-        if (uri != null) viewModel.onImagePicked(uri)
+    val uiState by viewModel.uiState.collectAsState()
+    val artwork = uiState.artwork
+
+    // Cuando la API confirma el borrado, se vuelve atrás: la lista anterior se refresca sola
+    LaunchedEffect(uiState.deleted) {
+        if (uiState.deleted) onNavigateBack()
     }
 
-    // Cámara: la app de la cámara guarda la foto en la Uri que le damos (un fichero temporal de la caché).
-    // rememberSaveable por si la pantalla se gira mientras la cámara está abierta.
-    var cameraUri by rememberSaveable { mutableStateOf<Uri?>(null) }
-    val cameraLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.TakePicture()
-    ) { saved: Boolean ->
-        val uri = cameraUri
-        if (saved && uri != null) viewModel.onImagePicked(uri)
+    if (uiState.isLoading) {
+        ArtworkStatus(onNavigateBack = onNavigateBack, isLoading = true)
+    } else if (artwork != null) {
+        ArtworkDetailContent(
+            artwork = artwork,
+            isOwner = uiState.isOwner,
+            isDeleting = uiState.isDeleting,
+            deleteError = uiState.deleteError,
+            onNavigateBack = onNavigateBack,
+            onEdit = { onEdit(artwork.id) },
+            onConfirmDelete = { viewModel.deleteArtwork() }
+        )
+    } else {
+        ArtworkStatus(
+            onNavigateBack = onNavigateBack,
+            message = uiState.errorMessage ?: "No se ha encontrado la obra"
+        )
     }
+}
 
-    val busy = state.isSubmitting || state.isPreparingImage
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ArtworkDetailContent(
+    artwork: Artwork,
+    isOwner: Boolean,
+    isDeleting: Boolean,
+    deleteError: String?,
+    onNavigateBack: () -> Unit,
+    onEdit: () -> Unit,
+    onConfirmDelete: () -> Unit
+) {
+    var showDeleteDialog by remember { mutableStateOf(false) }
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = {
-                    Text(
-                        text = if (state.isEditing) "Editar obra" else "Publicar obra",
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                },
+                title = { Text("Detalle de obra", fontSize = 18.sp, fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            tint = DarkPurple,
+
                             contentDescription = "Volver atrás"
                         )
                     }
-                }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = Color.White,
+                    titleContentColor = DarkPurple,
+                    navigationIconContentColor = Darkviolet
+                )
             )
-        }
+        },
+        containerColor = Color.White
     ) { paddingValues ->
-        when {
-            state.isLoadingArtwork -> {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(paddingValues),
-                    contentAlignment = Alignment.Center
-                ) {
-                    CircularProgressIndicator()
-                }
-            }
 
-            state.loadError != null -> {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(paddingValues)
-                        .padding(24.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = state.loadError ?: "",
-                        color = MaterialTheme.colorScheme.error
-                    )
-                }
-            }
-
-            else -> {
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(paddingValues)
-                        .verticalScroll(rememberScrollState())
-                        .padding(horizontal = 24.dp, vertical = 16.dp),
-                    verticalArrangement = Arrangement.spacedBy(16.dp)
-                ) {
-                    // Vista previa de la imagen (la nueva o, al editar, la que ya tiene la obra)
-                    ImagePreview(model = state.newImageUri ?: state.currentImageUrl)
-
-                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        OutlinedButton(
-                            onClick = {
-                                galleryLauncher.launch(
-                                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
-                                )
-                            },
-                            enabled = !busy,
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            Text("Galería")
-                        }
-                        OutlinedButton(
-                            onClick = {
-                                val folder = File(context.cacheDir, "camera").apply { mkdirs() }
-                                val file = File.createTempFile("obra_", ".jpg", folder)
-                                val uri = FileProvider.getUriForFile(
-                                    context,
-                                    "${context.packageName}.fileprovider",
-                                    file
-                                )
-                                cameraUri = uri
-                                cameraLauncher.launch(uri)
-                            },
-                            enabled = !busy,
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            Text("Cámara")
-                        }
-                    }
-                    if (state.isEditing) {
-                        Text(
-                            text = "Si no eliges otra imagen se conserva la actual.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(paddingValues)
+                .verticalScroll(rememberScrollState())//Scroll vertical
+        ) {
+            //Imagen destacada (Cabecera)
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(300.dp)
+                    .padding(16.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(Color.LightGray), // Fondo mientras carga la imagen
+                contentAlignment = Alignment.Center
+            ) {
+                // Imagen de la obra con Coil: rueda mientras carga e icono si falla
+                SubcomposeAsyncImage(
+                    model = artwork.imageUrl,
+                    contentDescription = artwork.title,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize(),
+                    loading = {
+                        CircularProgressIndicator(color = Darkviolet)
+                    },
+                    error = {
+                        Icon(
+                            imageVector = Icons.Outlined.Image,
+                            contentDescription = null,
+                            tint = Color.Gray,
+                            modifier = Modifier.size(56.dp)
                         )
                     }
+                )
+            }
+            //Bloque de info de la obra
+            Column(modifier = Modifier.padding(horizontal = 24.dp)) {
+                Spacer(modifier = Modifier.height(4.dp))
 
-                    OutlinedTextField(
-                        value = state.title,
-                        onValueChange = viewModel::onTitleChange,
-                        label = { Text("Título") },
-                        singleLine = true,
-                        enabled = !busy,
-                        modifier = Modifier.fillMaxWidth()
+                Text(// Título de obra
+                    text = artwork.title,
+                    color = Color.DarkGray,
+                    fontSize = 28.sp,
+                    fontFamily = FontFamily.Cursive,
+                    fontWeight = FontWeight.Bold
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(// Autor
+                        text = "By ${artwork.authorName}",
+                        color = Color.Black,
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Medium
                     )
-
-                    OutlinedTextField(
-                        value = state.description,
-                        onValueChange = viewModel::onDescriptionChange,
-                        label = { Text("Descripción (opcional)") },
-                        minLines = 3,
-                        maxLines = 6,
-                        enabled = !busy,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-
-                    Text(
-                        text = "Categorías (de 1 a 5)",
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold
-                    )
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        state.availableCategories.forEach { name ->
-                            FilterChip(
-                                selected = name in state.selectedCategories,
-                                onClick = { viewModel.onToggleCategory(name) },
-                                enabled = !busy,
-                                label = { Text(name) }
-                            )
-                        }
-                    }
-
-                    if (state.errorMessage != null) {
-                        Text(
-                            text = state.errorMessage ?: "",
-                            color = MaterialTheme.colorScheme.error,
-                            style = MaterialTheme.typography.bodyMedium
-                        )
-                    }
-
+                }
+                // Una obra puede tener hasta 5 categorías: se enseñan todas
+                val categoryText = artwork.categories.ifEmpty { listOf(artwork.category) }
+                    .joinToString(" · ")
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = categoryText,
+                    color = DarkPurple,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Medium
+                )
+                Spacer(modifier = Modifier.height(24.dp))
+                //Descripocon
+                Text(
+                    text = "Descripción",
+                    color = Color.Black,
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = artwork.description,
+                    color = Color.Black,
+                    fontSize = 16.sp,
+                    lineHeight = 24.sp,
+                    textAlign = TextAlign.Justify
+                )
+                // Editar y borrar solo aparecen al autor de la obra (id de la sesión = authorId)
+                if (isOwner) {
+                    Spacer(modifier = Modifier.height(32.dp))
                     Button(
-                        onClick = viewModel::submit,
-                        enabled = !busy,
+                        onClick = onEdit,
+                        enabled = !isDeleting,
+                        colors = ButtonDefaults.buttonColors(containerColor = Darkviolet),
                         shape = RoundedCornerShape(12.dp),
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(50.dp)
                     ) {
-                        if (state.isSubmitting || state.isPreparingImage) {
+                        Text("Editar Publicación", fontSize = 16.sp)
+                    }
+
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    OutlinedButton(
+                        onClick = { showDeleteDialog = true }, // Abre el modal: todavía no borra nada
+                        enabled = !isDeleting,
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFFD32F2F)), // Rojo error
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(50.dp)
+                    ) {
+                        if (isDeleting) {
                             CircularProgressIndicator(
                                 modifier = Modifier.size(22.dp),
                                 strokeWidth = 2.dp,
-                                color = MaterialTheme.colorScheme.onPrimary
+                                color = Color(0xFFD32F2F)
                             )
                         } else {
-                            Text(
-                                text = if (state.isEditing) "Guardar cambios" else "Publicar",
-                                fontSize = 16.sp
-                            )
+                            Text("Eliminar Obra", fontSize = 16.sp)
                         }
                     }
-                    Spacer(modifier = Modifier.height(16.dp))
+
+                    if (deleteError != null) {
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(
+                            text = deleteError,
+                            color = Color(0xFFD32F2F),
+                            fontSize = 14.sp
+                        )
+                    }
                 }
+                Spacer(modifier = Modifier.height(32.dp))
+            }
+        }
+    }
+    //Dialogo modal de confirmación
+    if (showDeleteDialog) {
+        AlertDialog(
+            onDismissRequest = { showDeleteDialog = false },
+            title = {
+                Text(text = "Eliminar publicación", fontWeight = FontWeight.Bold)
+            },
+            text = {
+                Text(text = "¿Estás seguro de que deseas eliminar '${artwork.title}'? Esta acción es irreversible y la obra desaparecerá de la galería.")
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        // Solo aquí, tras confirmar, se llama a DELETE. Al terminar la pantalla vuelve atrás sola
+                        showDeleteDialog = false
+                        onConfirmDelete()
+                    }
+                ) {
+                    Text("Eliminar", color = Color(0xFFD32F2F), fontWeight = FontWeight.Bold) // Texto en rojo
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = { showDeleteDialog = false }
+                ) {
+                    Text("Cancelar", color = Color.Black, fontWeight = FontWeight.Bold)
+                }
+            },
+            containerColor = Color.White
+        )
+    }
+}
+
+// Se muestra mientras carga la obra, o con un mensaje si no existe o ha fallado la API
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ArtworkStatus(
+    onNavigateBack: () -> Unit,
+    isLoading: Boolean = false,
+    message: String = ""
+) {
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text("Detalle de obra", fontSize = 18.sp, fontWeight = FontWeight.Bold) },
+                navigationIcon = {
+                    IconButton(onClick = onNavigateBack) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            tint = DarkPurple,
+                            contentDescription = "Volver atrás"
+                        )
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = Color.White,
+                    titleContentColor = DarkPurple,
+                    navigationIconContentColor = Darkviolet
+                )
+            )
+        },
+        containerColor = Color.White
+    ) { paddingValues ->
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(paddingValues),
+            contentAlignment = Alignment.Center
+        ) {
+            if (isLoading) {
+                CircularProgressIndicator(color = Darkviolet)
+            } else {
+                Text(message, color = Color.DarkGray, fontSize = 16.sp)
             }
         }
     }
 }
 
-// Recuadro con la imagen elegida. Sin imagen enseña un icono y un texto
+@Preview(showBackground = true, showSystemUi = true)
 @Composable
-private fun ImagePreview(model: Any?) {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(260.dp)
-            .clip(RoundedCornerShape(16.dp))
-            .background(MaterialTheme.colorScheme.surfaceVariant),
-        contentAlignment = Alignment.Center
-    ) {
-        if (model != null) {
-            AsyncImage(
-                model = model,
-                contentDescription = "Vista previa de la imagen de la obra",
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize()
-            )
-        } else {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Icon(
-                    imageVector = Icons.Outlined.Image,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(56.dp)
-                )
-                Text(
-                    text = "Elige una imagen de la galería o hazla con la cámara",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)
-                )
-            }
-        }
-    }
+fun ArtworkDetailScreenPreview() {
+    // La vista previa no tiene API, así que usa una obra de prueba
+    ArtworkDetailContent(
+        artwork = ArtworkMocks.all.first(),
+        isOwner = true,
+        isDeleting = false,
+        deleteError = null,
+        onNavigateBack = { /* Simula el popBackStack */ },
+        onEdit = {},
+        onConfirmDelete = {}
+    )
 }

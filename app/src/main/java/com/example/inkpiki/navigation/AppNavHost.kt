@@ -118,8 +118,10 @@ fun AppNavHost() {
             val artworkId = backStackEntry.arguments?.getString(Routes.ARTWORK_ID_ARG).orEmpty()
             ArtworkDetailScreen(
                 artworkId = artworkId,
-                // Botón de arriba y gesto atrás: vuelve al catálogo sin recargar
-                onNavigateBack = { navController.popBackStack() }
+                // Botón de arriba y gesto atrás: vuelve a la pantalla anterior
+                onNavigateBack = { navController.popBackStack() },
+                // Solo el autor ve el botón de editar: abre el formulario con los datos de la obra
+                onEdit = { id -> navController.navigate(Routes.artworkEdit(id)) }
             )
         }
     }
