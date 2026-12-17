@@ -65,11 +65,13 @@ fun AppNavHost() {
                 // Al pulsar una obra vamos a su detalle pasando el id
                 onArtworkClick = { artworkId ->
                     navController.navigate(Routes.artworkDetail(artworkId))
-                }
+                },
+                // "Crear mi portfolio" abre el formulario para publicar una obra
+                onCreateArtwork = { navController.navigate(Routes.ARTWORK_CREATE) }
             )
         }
 
-        // Explorar: buscador (todavía sin filtrar) y cuadrícula de obras
+        // Explorar: todas las obras de la API, con búsqueda y filtro por categoría
         composable(Routes.DISCOVER) {
             DiscoverScreen(
                 onNavigateToHome = { navigateToTab(Routes.HOME) },

@@ -36,10 +36,13 @@ class homeViewModel @Inject constructor(
     var query by mutableStateOf("")
         private set
 
-    // Al crear el ViewModel se piden las categorías y las obras
+    // Al crear el ViewModel se piden las categorías y las obras. Las obras se vuelven a pedir
+    // cada vez que se crea, edita o borra una (así el feed refleja el cambio al volver a Inicio)
     init {
         loadCategories()
-        loadArtworks()
+        viewModelScope.launch {
+            repository.changes.collect { loadArtworks() }
+        }
     }
 
     // Pide las obras a la API con la búsqueda y la categoría elegidas

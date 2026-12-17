@@ -42,7 +42,9 @@ fun HomeScreen(
     onNavigateToHome: () -> Unit = {},
     onNavigateToExplore: () -> Unit = {},
     onNavigateToProfile: () -> Unit,
-    onArtworkClick: (String) -> Unit = {}
+    onArtworkClick: (String) -> Unit = {},
+    // Abre el formulario para publicar una obra nueva
+    onCreateArtwork: () -> Unit = {}
 ) {
     // Cada vez que cambia el estado del ViewModel la pantalla se vuelve a pintar
     val uiState by viewModel.uiState.collectAsState()
@@ -85,7 +87,10 @@ fun HomeScreen(
                         onCategoryClick = { viewModel.onCategoryClick(it) }
                     )
                     Spacer(modifier = Modifier.height(16.dp))
-                    ActionButtons()
+                    ActionButtons(
+                        onOpenGallery = onNavigateToExplore,
+                        onCreateArtwork = onCreateArtwork
+                    )
                     FeaturedIllustrationsPlaceholder()
                     Text(
                         text = "Recién llegadas al cuaderno",
@@ -214,13 +219,16 @@ fun HomeHeader() {
 }
 
 @Composable
-fun ActionButtons() {
+fun ActionButtons(
+    onOpenGallery: () -> Unit = {},
+    onCreateArtwork: () -> Unit = {}
+) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Button(
-            onClick = { },
+            onClick = onOpenGallery,
             shape = RoundedCornerShape(12.dp),
             modifier = Modifier
                 .weight(1f)
@@ -229,7 +237,7 @@ fun ActionButtons() {
             Text("Abrir la galería", color = MaterialTheme.colorScheme.onPrimary, fontSize = 14.sp)
         }
         OutlinedButton(
-            onClick = { },
+            onClick = onCreateArtwork,
             colors = ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.surface),
             border = BorderStroke(2.dp, MaterialTheme.colorScheme.secondary),
             shape = RoundedCornerShape(12.dp),
