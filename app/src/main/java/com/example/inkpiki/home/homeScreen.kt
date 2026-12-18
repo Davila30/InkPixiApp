@@ -42,14 +42,16 @@ fun HomeScreen(
     onNavigateToHome: () -> Unit = {},
     onNavigateToExplore: () -> Unit = {},
     onNavigateToProfile: () -> Unit,
-    onArtworkClick: (String) -> Unit = {}
+    onArtworkClick: (String) -> Unit = {},
+    // Abre el formulario para publicar una obra nueva
+    onCreateArtwork: () -> Unit = {}
 ) {
     // Cada vez que cambia el estado del ViewModel la pantalla se vuelve a pintar
     val uiState by viewModel.uiState.collectAsState()
     val artworks = uiState.artworks
 
     Scaffold(
-        topBar = { HomeTopBar(onProfileClick = onNavigateToProfile) },
+        //topBar = { HomeTopBar(onProfileClick = onNavigateToProfile) },
         bottomBar = {
             InkPixiBottomNavigation(
                 currentRoute = "home",
@@ -58,15 +60,8 @@ fun HomeScreen(
                 onNavigateProfile = onNavigateToProfile
             )
         },
-        floatingActionButton = {
-            FloatingActionButton(
-                onClick = { },
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary
-            ) {
-            }
-        }
-    ) { paddingValues ->
+
+        ) { paddingValues ->
         LazyVerticalGrid(
             columns = GridCells.Fixed(2),
             modifier = Modifier
@@ -92,7 +87,10 @@ fun HomeScreen(
                         onCategoryClick = { viewModel.onCategoryClick(it) }
                     )
                     Spacer(modifier = Modifier.height(16.dp))
-                    ActionButtons()
+                    ActionButtons(
+                        onOpenGallery = onNavigateToExplore,
+                        onCreateArtwork = onCreateArtwork
+                    )
                     FeaturedIllustrationsPlaceholder()
                     Text(
                         text = "Recién llegadas al cuaderno",
@@ -183,7 +181,7 @@ fun CategoryFilter(
     }
 }
 
-@Composable
+/*@Composable
 fun HomeTopBar(onProfileClick: () -> Unit = {}) {
     Row(
         modifier = Modifier
@@ -203,10 +201,13 @@ fun HomeTopBar(onProfileClick: () -> Unit = {}) {
         ) {
         }
     }
-}
+}*/
 
 @Composable
 fun HomeHeader() {
+    InkPixiLogo(
+
+    )
     Text(
         text = "Hoy, déjate llevar por una idea.",
         fontSize = 32.sp,
@@ -218,13 +219,16 @@ fun HomeHeader() {
 }
 
 @Composable
-fun ActionButtons() {
+fun ActionButtons(
+    onOpenGallery: () -> Unit = {},
+    onCreateArtwork: () -> Unit = {}
+) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Button(
-            onClick = { },
+            onClick = onOpenGallery,
             shape = RoundedCornerShape(12.dp),
             modifier = Modifier
                 .weight(1f)
@@ -233,7 +237,7 @@ fun ActionButtons() {
             Text("Abrir la galería", color = MaterialTheme.colorScheme.onPrimary, fontSize = 14.sp)
         }
         OutlinedButton(
-            onClick = { },
+            onClick = onCreateArtwork,
             colors = ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.surface),
             border = BorderStroke(2.dp, MaterialTheme.colorScheme.secondary),
             shape = RoundedCornerShape(12.dp),

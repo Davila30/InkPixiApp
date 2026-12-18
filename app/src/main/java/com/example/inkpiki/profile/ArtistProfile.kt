@@ -1,34 +1,21 @@
 package com.example.inkpiki.profile
 
-// Datos del artista que se muestran en la cabecera del perfil.
-// Mezcla campos de User (nombre, username, ubicación, avatar) y de Portfolio (bio),
-// igual que haremos cuando venga de la API.
+import com.example.inkpiki.artDetails.Artwork
+
+// Datos del artista que se muestran en la cabecera del perfil (vienen de GET /api/users/me).
+// Mezcla campos de User (nombre, username, ubicación, avatar) y de Portfolio (título y bio).
 data class ArtistProfile(
     val fullName: String,
     val username: String,
-    val location: String,
-    val bio: String,
-    val avatarUrl: String?,
-    val tags: List<String>,
-    val isOpenToWork: Boolean,
-    val languages: List<String>,
-    val website: String,
-    // Nombre con el que aparecen sus obras en ArtworkMocks (así sabemos cuáles son suyas)
-    val authorName: String
+    val location: String?,
+    // Descripción del portfolio: es la biografía. null si el usuario no tiene portfolio
+    val bio: String?,
+    val portfolioTitle: String?,
+    val avatarUrl: String?
 )
 
-// Datos de prueba hasta que haya API (los textos salen del Figma)
-object ArtistProfileMocks {
-    val daniAvila = ArtistProfile(
-        fullName = "Dani ávila",
-        username = "avila.illo",
-        location = "Málaga, España",
-        bio = "Me gusta dibujar y me gustan los furros más de lo que debería y más de lo que me gustaría admitir",
-        avatarUrl = null,
-        tags = listOf("Fantasía acogedora", "Oscuro y lápiz", "Concept art"),
-        isOpenToWork = true,
-        languages = listOf("Español", "Inglés"),
-        website = "Avila-ilustra.com",
-        authorName = "Ávila"
-    )
-}
+// El perfil del usuario con la sesión iniciada y sus obras
+data class MyProfile(
+    val profile: ArtistProfile,
+    val artworks: List<Artwork>
+)
