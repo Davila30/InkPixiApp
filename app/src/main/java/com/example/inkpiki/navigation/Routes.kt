@@ -1,27 +1,50 @@
 package com.example.inkpiki.navigation
 
-// Aquí guardo los nombres de las pantallas.
-// Uso const val en vez de @Serializable para que sea más fácil.
+import kotlinx.serialization.Serializable
+
+// Rutas de la app con navegación segura por tipos (Navigation Compose + kotlinx.serialization).
+//
+// En vez de textos sueltos como "artwork/3", cada pantalla es un tipo @Serializable:
+//  - las pantallas sin parámetros son objetos (data object);
+//  - las pantallas con parámetros son clases de datos, y sus propiedades son los argumentos.
+//
+// Se usan así:
+//   navController.navigate(Routes.Home)                    // pantalla sin parámetros
+//   navController.navigate(Routes.ArtworkDetail("3"))      // pantalla con parámetro
+//   composable<Routes.ArtworkDetail> { entry -> entry.toRoute<Routes.ArtworkDetail>().artworkId }
+//
+// Así el compilador comprueba que no se olvida ningún parámetro ni se escribe mal una ruta.
 object Routes {
-    const val LOGIN = "login"
-    const val REGISTER = "register"
-    const val HOME = "home"
-    const val DISCOVER = "discover" // NUEVO: la pestaña Explorar de la barra inferior
-    const val PROFILE = "profile" // NUEVO: la pestaña Perfil de la barra inferior
 
-    // Detalle de obra: la ruta lleva el id de la obra como parámetro
-    const val ARTWORK_ID_ARG = "artworkId"
-    const val ARTWORK_DETAIL = "artwork/{$ARTWORK_ID_ARG}"
+    // Pantalla de inicio de sesión (es la primera que se ve)
+    @Serializable
+    data object Login
 
-    // Construye la ruta real: artworkDetail("3") -> "artwork/3"
-    fun artworkDetail(artworkId: String) = "artwork/$artworkId"
+    // Pantalla de registro
+    @Serializable
+    data object Register
+
+    // Inicio: buscador y lista de obras
+    @Serializable
+    data object Home
+
+    // Explorar: todas las obras con búsqueda y filtro por categoría
+    @Serializable
+    data object Discover
+
+    // Perfil del usuario con la sesión iniciada
+    @Serializable
+    data object Profile
 
     // Publicar una obra nueva (sin parámetros)
-    const val ARTWORK_CREATE = "artwork_create"
+    @Serializable
+    data object ArtworkCreate
 
-    // Editar una obra existente: la ruta lleva el id de la obra
-    const val ARTWORK_EDIT = "artwork_edit/{$ARTWORK_ID_ARG}"
+    // Editar una obra existente: lleva el id de la obra
+    @Serializable
+    data class ArtworkEdit(val artworkId: String)
 
-    // Construye la ruta real: artworkEdit("3") -> "artwork_edit/3"
-    fun artworkEdit(artworkId: String) = "artwork_edit/$artworkId"
+    // Detalle de una obra: lleva el id de la obra
+    @Serializable
+    data class ArtworkDetail(val artworkId: String)
 }

@@ -4,6 +4,7 @@ import android.net.Uri
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.navigation.toRoute
 import com.example.inkpiki.artDetails.data.ArtworkRepository
 import com.example.inkpiki.artDetails.data.ImageUpload
 import com.example.inkpiki.navigation.Routes
@@ -44,8 +45,10 @@ class ArtworkFormViewModel @Inject constructor(
     private val imageReader: ImageFileReader
 ) : ViewModel() {
 
-    // La ruta de editar lleva el id de la obra; la de crear no lo lleva (null)
-    private val artworkId: String? = savedStateHandle.get<String>(Routes.ARTWORK_ID_ARG)
+    // La ruta de editar (Routes.ArtworkEdit) lleva el id de la obra; la de crear (Routes.ArtworkCreate)
+    // no tiene parámetros y toRoute falla: en ese caso el id es null y el formulario es de publicar
+    private val artworkId: String? =
+        runCatching { savedStateHandle.toRoute<Routes.ArtworkEdit>().artworkId }.getOrNull()
 
     private val _uiState = MutableStateFlow(
         ArtworkFormUiState(isEditing = artworkId != null, isLoadingArtwork = artworkId != null)
