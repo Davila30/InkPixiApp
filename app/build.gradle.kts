@@ -53,8 +53,8 @@ dependencies {
     implementation("com.squareup.retrofit2:retrofit:3.0.0")
     implementation("com.squareup.retrofit2:converter-gson:3.0.0")
     // Coil para cargar las imágenes de las obras desde una URL
-    implementation("io.coil-kt.coil3:coil-compose:3.7.0")
-    implementation("io.coil-kt.coil3:coil-network-okhttp:3.7.0")
+    implementation("io.coil-kt.coil3:coil-compose:3.3.0")
+    implementation("io.coil-kt.coil3:coil-network-okhttp:3.3.0")
     // Hilt Navigation Compose (para usar hiltViewModel() en las pantallas)
     implementation("androidx.hilt:hilt-navigation-compose:1.2.0")
     // Añade esta línea junto a tus otras dependencias de Compose:
