@@ -35,9 +35,10 @@ import com.example.inkpiki.ui.theme.Grey
 fun ArtworkDetailScreen(
     artworkId: String,
     onNavigateBack: () -> Unit, // Ejecuta el popBackStack()
+    onEdit: (String) -> Unit = {}, // Abre el formulario de editar con el id de la obra
     viewModel: DetailViewModel = hiltViewModel()
 ) {
-    // Se pide la obra al entrar en la pantalla (y otra vez si cambia el id)
+    // Se pide la obra al entrar en la pantalla (y otra vez si cambia el id o si se vuelve de editarla)
     LaunchedEffect(artworkId) {
         viewModel.loadArtwork(artworkId)
     }
@@ -45,10 +46,23 @@ fun ArtworkDetailScreen(
     val uiState by viewModel.uiState.collectAsState()
     val artwork = uiState.artwork
 
+    // Cuando la API confirma el borrado, se vuelve atrás: la lista anterior se refresca sola
+    LaunchedEffect(uiState.deleted) {
+        if (uiState.deleted) onNavigateBack()
+    }
+
     if (uiState.isLoading) {
         ArtworkStatus(onNavigateBack = onNavigateBack, isLoading = true)
     } else if (artwork != null) {
-        ArtworkDetailContent(artwork = artwork, onNavigateBack = onNavigateBack)
+        ArtworkDetailContent(
+            artwork = artwork,
+            isOwner = uiState.isOwner,
+            isDeleting = uiState.isDeleting,
+            deleteError = uiState.deleteError,
+            onNavigateBack = onNavigateBack,
+            onEdit = { onEdit(artwork.id) },
+            onConfirmDelete = { viewModel.deleteArtwork() }
+        )
     } else {
         ArtworkStatus(
             onNavigateBack = onNavigateBack,
@@ -61,7 +75,12 @@ fun ArtworkDetailScreen(
 @Composable
 private fun ArtworkDetailContent(
     artwork: Artwork,
-    onNavigateBack: () -> Unit
+    isOwner: Boolean,
+    isDeleting: Boolean,
+    deleteError: String?,
+    onNavigateBack: () -> Unit,
+    onEdit: () -> Unit,
+    onConfirmDelete: () -> Unit
 ) {
     var showDeleteDialog by remember { mutableStateOf(false) }
 
@@ -148,6 +167,16 @@ private fun ArtworkDetailContent(
                         fontWeight = FontWeight.Medium
                     )
                 }
+                // Una obra puede tener hasta 5 categorías: se enseñan todas
+                val categoryText = artwork.categories.ifEmpty { listOf(artwork.category) }
+                    .joinToString(" · ")
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = categoryText,
+                    color = DarkPurple,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Medium
+                )
                 Spacer(modifier = Modifier.height(24.dp))
                 //Descripocon
                 Text(
@@ -164,32 +193,51 @@ private fun ArtworkDetailContent(
                     lineHeight = 24.sp,
                     textAlign = TextAlign.Justify
                 )
-                //Botonees
-                Spacer(modifier = Modifier.height(32.dp))
-                Button(
-                    onClick = { /* Acción de editar si eeres el autor */ },
-                    colors = ButtonDefaults.buttonColors(containerColor = Darkviolet),
-                    shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(50.dp)
-                ) {
-                    Text("Editar Publicación", fontSize = 16.sp)
-                }
+                // Editar y borrar solo aparecen al autor de la obra (id de la sesión = authorId)
+                if (isOwner) {
+                    Spacer(modifier = Modifier.height(32.dp))
+                    Button(
+                        onClick = onEdit,
+                        enabled = !isDeleting,
+                        colors = ButtonDefaults.buttonColors(containerColor = Darkviolet),
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(50.dp)
+                    ) {
+                        Text("Editar Publicación", fontSize = 16.sp)
+                    }
 
-                Spacer(modifier = Modifier.height(12.dp))
+                    Spacer(modifier = Modifier.height(12.dp))
 
-                OutlinedButton(
-                    onClick = { showDeleteDialog = true }, // Abre el modal
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFFD32F2F)), // Rojo error
-                    shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(50.dp)
-                ) {
+                    OutlinedButton(
+                        onClick = { showDeleteDialog = true }, // Abre el modal: todavía no borra nada
+                        enabled = !isDeleting,
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFFD32F2F)), // Rojo error
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(50.dp)
+                    ) {
+                        if (isDeleting) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(22.dp),
+                                strokeWidth = 2.dp,
+                                color = Color(0xFFD32F2F)
+                            )
+                        } else {
+                            Text("Eliminar Obra", fontSize = 16.sp)
+                        }
+                    }
 
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text("Eliminar Obra", fontSize = 16.sp)
+                    if (deleteError != null) {
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(
+                            text = deleteError,
+                            color = Color(0xFFD32F2F),
+                            fontSize = 14.sp
+                        )
+                    }
                 }
                 Spacer(modifier = Modifier.height(32.dp))
             }
@@ -208,9 +256,9 @@ private fun ArtworkDetailContent(
             confirmButton = {
                 TextButton(
                     onClick = {
+                        // Solo aquí, tras confirmar, se llama a DELETE. Al terminar la pantalla vuelve atrás sola
                         showDeleteDialog = false
-                        onNavigateBack() //se supone regresa al catálogo tras eliminar
-                        //TODO: Eliminar la publicación
+                        onConfirmDelete()
                     }
                 ) {
                     Text("Eliminar", color = Color(0xFFD32F2F), fontWeight = FontWeight.Bold) // Texto en rojo
@@ -279,6 +327,11 @@ fun ArtworkDetailScreenPreview() {
     // La vista previa no tiene API, así que usa una obra de prueba
     ArtworkDetailContent(
         artwork = ArtworkMocks.all.first(),
-        onNavigateBack = { /* Simula el popBackStack */ }
+        isOwner = true,
+        isDeleting = false,
+        deleteError = null,
+        onNavigateBack = { /* Simula el popBackStack */ },
+        onEdit = {},
+        onConfirmDelete = {}
     )
 }
