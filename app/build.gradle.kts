@@ -20,8 +20,8 @@ android {
         targetSdk = 34
         versionCode = 1
         versionName = "1.0"
-        // URL base del backend. Debe terminar en '/' para que Retrofit funcione bien.
-        buildConfigField("String", "BASE_URL", "\"https://ink-pixi-backend.vercel.app/\"")
+        // Móvil por USB o emulador: ejecutar antes "adb reverse tcp:3000 tcp:3000"
+        //buildConfigField("String", "BASE_URL", "\"https://ink-pixi-backend.vercel.app/api\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
