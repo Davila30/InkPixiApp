@@ -11,7 +11,11 @@ data class ArtistProfile(
     // Descripción del portfolio: es la biografía. null si el usuario no tiene portfolio
     val bio: String?,
     val portfolioTitle: String?,
-    val avatarUrl: String?
+    val avatarUrl: String?,
+    val isOpenToWork: Boolean = false,
+    val tags: List<String> = emptyList(),
+    val languages: List<String> = emptyList(),
+    val website: String = ""
 )
 
 // El perfil del usuario con la sesión iniciada y sus obras

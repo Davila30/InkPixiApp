@@ -94,7 +94,7 @@ fun AppNavHost() {
                 },
                 // El botón + abre el formulario para publicar una obra
                 onCreateArtwork = { navController.navigate(Routes.ArtworkCreate) },
-                // Al cerrar sesión se borra todo el historial y se vuelve al login
+                // Al cerrar sesión se borra tdo el historial y se vuelve al login
                 onLogout = {
                     navController.navigate(Routes.Login) {
                         popUpTo<Routes.Home> { inclusive = true }

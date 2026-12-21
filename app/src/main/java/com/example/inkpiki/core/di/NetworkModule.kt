@@ -50,7 +50,7 @@ class NetworkModule {
     fun provideRetrofit(client: OkHttpClient): Retrofit {
         return Retrofit.Builder()
             .addConverterFactory(GsonConverterFactory.create())
-            .baseUrl("http://localhost:3000/")
+            .baseUrl("https://ink-pixi-backend.vercel.app/")
             .client(client)
             .build()
     }

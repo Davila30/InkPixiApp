@@ -8,7 +8,11 @@ plugins {
 
 android {
     namespace = "com.example.inkpiki"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 1
+        }
+    }
 
     defaultConfig {
         applicationId = "com.example.inkpiki"
@@ -16,6 +20,8 @@ android {
         targetSdk = 34
         versionCode = 1
         versionName = "1.0"
+        // URL base del backend. Debe terminar en '/' para que Retrofit funcione bien.
+        buildConfigField("String", "BASE_URL", "\"https://ink-pixi-backend.vercel.app/\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -34,6 +40,14 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
+    }
+}
+
+// Alinea el stdlib de Kotlin con el compilador (2.2.10): algunas librerías transitivas piden 2.5.0
+configurations.all {
+    resolutionStrategy {
+        force("org.jetbrains.kotlin:kotlin-stdlib:2.2.10", "org.jetbrains.kotlin:kotlin-stdlib-common:2.2.10")
     }
 }
 
