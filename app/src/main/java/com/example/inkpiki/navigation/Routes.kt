@@ -14,11 +14,11 @@ import kotlinx.serialization.Serializable
 //   composable<Routes.ArtworkDetail> { entry -> entry.toRoute<Routes.ArtworkDetail>().artworkId }
 //
 // Así el compilador comprueba que no se olvida ningún parámetro ni se escribe mal una ruta.
-object Routes {
+sealed class Routes {
 
     // Pantalla de inicio de sesión (es la primera que se ve)
     @Serializable
-    data object Login
+    data object Login:Routes() // Esto es lo correcto
 
     // Pantalla de registro
     @Serializable

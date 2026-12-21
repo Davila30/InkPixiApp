@@ -1,5 +1,6 @@
 package com.example.inkpiki.features.auth.presentation.register
 
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -15,7 +16,9 @@ class RegisterViewModel @Inject constructor(
     private val authDatasource: AuthRemoteDatasource
 ) : ViewModel() {
 
-    var username by mutableStateOf("")
+    // StateBased field
+    val userNameState = TextFieldState()
+    //var username by mutableStateOf("")
     var email by mutableStateOf("")
     var password by mutableStateOf("")
     // Lo que se escribe en el campo "Confirma tu contraseña"
@@ -26,7 +29,7 @@ class RegisterViewModel @Inject constructor(
     var isLoading by mutableStateOf(false)
 
     fun onRegisterClick(onSuccess: () -> Unit) {
-        if (username.isBlank() || email.isBlank() || password.isBlank()) {
+        if (userNameState.text.isBlank() || email.isBlank() || password.isBlank()) {
             errorMessage = "Rellena todos los campos"
             return
         }
@@ -51,7 +54,7 @@ class RegisterViewModel @Inject constructor(
         viewModelScope.launch {
             isLoading = true
             errorMessage = ""
-            val result = authDatasource.register(username, email, password)
+            val result = authDatasource.register(userNameState.text.toString(), email, password)
             isLoading = false
 
             result.onSuccess {
