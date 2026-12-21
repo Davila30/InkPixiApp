@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Email
 import androidx.compose.material.icons.outlined.Lock
@@ -60,14 +61,16 @@ fun RegisterScreen(
             )
         },
         form = {
+            // Migrar campos a state based value
             OutlinedTextField(
-                value = viewModel.username,
-                onValueChange = { viewModel.username = it },
+                //value = viewModel.username,
+                //onValueChange = { viewModel.username = it },
+                state = viewModel.userNameState,
                 label = { Text("Usuario") },
                 // Texto de ejemplo dentro del campo y su icono a la izquierda
                 placeholder = { Text("Tu nombre de usuario") },
                 leadingIcon = { Icon(Icons.Outlined.Person, contentDescription = null) },
-                singleLine = true,
+                lineLimits = TextFieldLineLimits.SingleLine,
                 enabled = !viewModel.isLoading,
                 modifier = Modifier.fillMaxWidth()
             )

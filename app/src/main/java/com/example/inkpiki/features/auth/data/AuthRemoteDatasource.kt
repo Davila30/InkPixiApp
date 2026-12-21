@@ -96,12 +96,4 @@ class InkPixiAuthRemoteDatasource @Inject constructor(
     }
 }
 
-@Module
-@InstallIn(SingletonComponent::class)
-abstract class AuthModule {
-    @Binds
-    @Singleton
-    abstract fun bindAuthRemoteDatasource(
-        impl: InkPixiAuthRemoteDatasource
-    ): AuthRemoteDatasource
-}
+

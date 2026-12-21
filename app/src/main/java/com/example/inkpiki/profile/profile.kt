@@ -55,6 +55,7 @@ import com.example.inkpiki.ui.components.ArtworkCard
 import com.example.inkpiki.ui.components.InkPixiBottomNavigation
 import com.example.inkpiki.ui.theme.Cream
 
+// LLevarlo a stringResources
 private val TAB_TITLES = listOf("Obras", "Colecciones", "Bocetos y proceso")
 
 // Perfil del usuario con la sesión iniciada: sus datos y sus obras vienen de GET /api/users/me
