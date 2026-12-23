@@ -21,7 +21,7 @@ fun AppNavHost() {
     // Cambio de pestaña de la barra inferior (Inicio / Explorar / Perfil):
     // no apila pantallas repetidas y el gesto atrás vuelve siempre a Home.
     // route es uno de los objetos de Routes (Routes.Home, Routes.Discover o Routes.Profile)
-    val navigateToTab: (Any) -> Unit = { route ->
+    val navigateToTab: (Routes) -> Unit = { route ->
         navController.navigate(route) {
             popUpTo<Routes.Home> { saveState = true }
             launchSingleTop = true

@@ -4,7 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.inkpiki.artDetails.Artwork
 import com.example.inkpiki.artDetails.data.ArtworkRepository
-import com.example.inkpiki.features.auth.data.AuthRemoteDatasource
+import com.example.inkpiki.features.auth.data.repository.AuthRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -28,7 +28,7 @@ data class ProfileUiState(
 @HiltViewModel
 class ProfileViewModel @Inject constructor(
     private val repository: ArtworkRepository,
-    private val auth: AuthRemoteDatasource
+    private val auth: AuthRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ProfileUiState())
@@ -79,7 +79,10 @@ class ProfileViewModel @Inject constructor(
     }
 
     // Cierra la sesión: la pantalla se encarga de volver al login
-    fun logout() {
-        auth.logout()
+    fun logout(onLogout: () -> Unit) {
+        viewModelScope.launch {
+            auth.logout()
+            onLogout()
+        }
     }
 }

@@ -1,31 +1,37 @@
 package com.example.inkpiki.features.auth.presentation.register
 
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.inkpiki.features.auth.data.AuthRemoteDatasource
+import com.example.inkpiki.features.auth.data.repository.AuthRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
 class RegisterViewModel @Inject constructor(
-    private val authDatasource: AuthRemoteDatasource
+    private val authRepository: AuthRepository
 ) : ViewModel() {
 
-    var username by mutableStateOf("")
-    var email by mutableStateOf("")
-    var password by mutableStateOf("")
+    val userNameState = TextFieldState()
+    val emailState = TextFieldState()
+    val passwordState = TextFieldState()
     // Lo que se escribe en el campo "Confirma tu contraseña"
-    var confirmPassword by mutableStateOf("")
+    val confirmPasswordState = TextFieldState()
     var acceptTerms by mutableStateOf(false)
 
     var errorMessage by mutableStateOf("")
     var isLoading by mutableStateOf(false)
 
     fun onRegisterClick(onSuccess: () -> Unit) {
+        if (isLoading) return
+        val username = userNameState.text.toString()
+        val email = emailState.text.toString()
+        val password = passwordState.text.toString()
+        val confirmPassword = confirmPasswordState.text.toString()
         if (username.isBlank() || email.isBlank() || password.isBlank()) {
             errorMessage = "Rellena todos los campos"
             return
@@ -51,7 +57,7 @@ class RegisterViewModel @Inject constructor(
         viewModelScope.launch {
             isLoading = true
             errorMessage = ""
-            val result = authDatasource.register(username, email, password)
+            val result = authRepository.register(username, email, password)
             isLoading = false
 
             result.onSuccess {

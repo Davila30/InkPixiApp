@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextObfuscationMode
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Email
 import androidx.compose.material.icons.outlined.Lock
@@ -17,6 +19,8 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -29,8 +33,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -38,6 +40,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.inkpiki.features.auth.presentation.components.AuthScreenLayout
 import com.example.inkpiki.ui.theme.DarkPurple
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LoginScreen(
     onLoginSuccess: () -> Unit,
@@ -68,24 +71,22 @@ fun LoginScreen(
         },
         form = {
             OutlinedTextField(
-                value = viewModel.email,
-                onValueChange = { viewModel.email = it },
+                state = viewModel.emailState,
                 label = { Text("Correo electrónico") },
                 // Texto de ejemplo dentro del campo y su icono a la izquierda
                 placeholder = { Text("hola@ejemplo.com") },
                 leadingIcon = { Icon(Icons.Outlined.Email, contentDescription = null) },
                 // Teclado con @ para escribir el correo
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
-                singleLine = true,
+                lineLimits = TextFieldLineLimits.SingleLine,
                 enabled = !viewModel.isLoading,
                 modifier = Modifier.fillMaxWidth()
             )
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            OutlinedTextField(
-                value = viewModel.password,
-                onValueChange = { viewModel.password = it },
+            OutlinedSecureTextField(
+                state = viewModel.passwordState,
                 label = { Text("Contraseña") },
                 // Texto de ejemplo dentro del campo y su icono a la izquierda
                 placeholder = { Text("Tu contraseña") },
@@ -99,10 +100,9 @@ fun LoginScreen(
                         )
                     }
                 },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false),
                 enabled = !viewModel.isLoading,
-                visualTransformation = if (showPassword) VisualTransformation.None else PasswordVisualTransformation(),
+                textObfuscationMode = if (showPassword) TextObfuscationMode.Visible else TextObfuscationMode.Hidden,
                 modifier = Modifier.fillMaxWidth()
             )
 
@@ -144,6 +144,7 @@ fun LoginScreen(
 @Preview(name = "Móvil horizontal", widthDp = 780, heightDp = 360)
 @Preview(name = "Tablet vertical", widthDp = 800, heightDp = 1280)
 @Preview(name = "Tablet horizontal", widthDp = 1280, heightDp = 800)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LoginScreenPreview() {
     InkPikiTheme {

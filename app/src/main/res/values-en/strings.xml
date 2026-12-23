@@ -1,0 +1,13 @@
+<resources>
+    <string name="profile_tab_artworks">Artworks</string>
+    <string name="profile_tab_collections">Collections</string>
+    <string name="profile_tab_sketches">Sketches and process</string>
+    <string name="profile_upload">Upload artwork</string>
+    <string name="profile_settings">Profile settings</string>
+    <string name="profile_language">Change language</string>
+    <string name="profile_edit">Edit profile</string>
+    <string name="profile_logout">Log out</string>
+    <string name="profile_open_to_work">Open to new projects</string>
+    <string name="profile_follow">Follow +</string>
+    <string name="profile_avatar">Photo of %1$s</string>
+</resources>

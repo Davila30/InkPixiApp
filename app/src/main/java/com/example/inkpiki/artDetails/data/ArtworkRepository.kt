@@ -1,14 +1,16 @@
 package com.example.inkpiki.artDetails.data
 
+import android.database.sqlite.SQLiteException
 import com.example.inkpiki.artDetails.Artwork
-import com.example.inkpiki.features.auth.data.AuthRemoteDatasource
+import com.example.inkpiki.core.database.CachedCategory
+import com.example.inkpiki.core.database.CategoryDao
+import com.example.inkpiki.features.auth.data.repository.AuthRepository
 import com.example.inkpiki.profile.ArtistProfile
 import com.example.inkpiki.profile.MyProfile
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.first
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.MultipartBody
 import okhttp3.RequestBody.Companion.toRequestBody
@@ -30,7 +32,8 @@ class ImageUpload(
 @Singleton
 class ArtworkRepository @Inject constructor(
     private val api: ArtworkApiService,
-    private val auth: AuthRemoteDatasource
+    private val auth: AuthRepository,
+    private val categoryDao: CategoryDao
 ) {
 
     // Contador que sube cada vez que se crea, edita o borra una obra. Las pantallas con listas
@@ -43,7 +46,7 @@ class ArtworkRepository @Inject constructor(
     }
 
     // Id del usuario con la sesión iniciada (null si no hay sesión)
-    suspend fun currentUserId(): Int? = auth.user.first().getOrNull()?.id
+    suspend fun currentUserId(): Int? = auth.user.value.getOrNull()?.id
 
     // Lista de obras. search y category son opcionales (null = sin filtro)
     suspend fun getArtworks(search: String? = null, category: String? = null): Result<List<Artwork>> {
@@ -73,9 +76,27 @@ class ArtworkRepository @Inject constructor(
     // Nombres de las categorías para el filtro y para el formulario
     suspend fun getCategories(): Result<List<String>> {
         return try {
-            Result.success(api.getCategories().map { it.name })
+            val categories = api.getCategories()
+            // La API sigue siendo la fuente de verdad. Una avería de la caché no impide usarla.
+            try {
+                categoryDao.replaceAll(categories.mapIndexed { index, category ->
+                    CachedCategory(category.id, category.name, index)
+                })
+            } catch (_: SQLiteException) {
+                // Se pueden seguir mostrando las categorías de la API.
+            }
+            Result.success(categories.map { it.name })
         } catch (e: CancellationException) {
             throw e
+        } catch (e: IOException) {
+            // Solo se usa Room cuando hay un fallo de conexión, no para ocultar errores HTTP.
+            val cached = try {
+                categoryDao.getAll()
+            } catch (_: SQLiteException) {
+                emptyList()
+            }
+            if (cached.isNotEmpty()) Result.success(cached.map { it.name })
+            else Result.failure(Exception(errorMessage(e)))
         } catch (e: Exception) {
             Result.failure(Exception(errorMessage(e)))
         }

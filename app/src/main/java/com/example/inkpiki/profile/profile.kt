@@ -50,6 +50,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -58,13 +59,16 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.compose.runtime.collectAsState
+import com.example.inkpiki.R
 import com.example.inkpiki.ui.components.ArtworkCard
 import com.example.inkpiki.ui.components.InkPixiBottomNavigation
 import com.example.inkpiki.ui.theme.Cream
 import com.example.inkpiki.ui.theme.InkPikiTheme
 
-private val OpenGreen = Color(0xFF2E7D32) // puntito de "Abierta a nuevos proyectos"
-private val TAB_TITLES = listOf("Obras", "Colecciones", "Bocetos y proceso")
+private val OpenGreen = Color(0xFF2E7D32) // puntito de disponibilidad para proyectos
+private val TAB_TITLE_RES_IDS = listOf(
+    R.string.profile_tab_artworks, R.string.profile_tab_collections, R.string.profile_tab_sketches
+)
 
 @Composable
 fun ProfileScreen(
@@ -94,7 +98,7 @@ fun ProfileScreen(
                 containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary
             ) {
-                Icon(Icons.Default.Add, contentDescription = "Subir obra")
+                Icon(Icons.Default.Add, contentDescription = stringResource(R.string.profile_upload))
             }
         }
     ) { paddingValues ->
@@ -112,9 +116,8 @@ fun ProfileScreen(
             // 1) Tarjeta de cabecera del artista
             item(span = { GridItemSpan(maxLineSpan) }) {
                 if (profile != null) {
-                    ProfileHeaderCard(profile = profile, onLogout = { 
-                        viewModel.logout()
-                        onLogout()
+                    ProfileHeaderCard(profile = profile, onLogout = {
+                        viewModel.logout(onLogout)
                     })
                 }
             }
@@ -151,7 +154,7 @@ private fun ProfileHeaderCard(profile: ArtistProfile, onLogout: () -> Unit = {})
                 ) {
                     Icon(
                         imageVector = Icons.Default.Person,
-                        contentDescription = "Foto de ${profile.fullName}",
+                        contentDescription = stringResource(R.string.profile_avatar, profile.fullName),
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(48.dp)
                     )
@@ -183,7 +186,7 @@ private fun ProfileHeaderCard(profile: ArtistProfile, onLogout: () -> Unit = {})
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.Settings,
-                                    contentDescription = "Ajustes del perfil",
+                                    contentDescription = stringResource(R.string.profile_settings),
                                     tint = MaterialTheme.colorScheme.primary
                                 )
                             }
@@ -192,7 +195,7 @@ private fun ProfileHeaderCard(profile: ArtistProfile, onLogout: () -> Unit = {})
                                 onDismissRequest = { menuExpanded = false }
                             ) {
                                 DropdownMenuItem(
-                                    text = { Text("Cambiar lenguaje") },
+                                    text = { Text(stringResource(R.string.profile_language)) },
                                     trailingIcon = { Icon(Icons.Outlined.Language, contentDescription = null) },
                                     onClick = {
                                         menuExpanded = false
@@ -200,7 +203,7 @@ private fun ProfileHeaderCard(profile: ArtistProfile, onLogout: () -> Unit = {})
                                     }
                                 )
                                 DropdownMenuItem(
-                                    text = { Text("Editar perfil") },
+                                    text = { Text(stringResource(R.string.profile_edit)) },
                                     trailingIcon = { Icon(Icons.Outlined.Edit, contentDescription = null) },
                                     onClick = {
                                         menuExpanded = false
@@ -208,7 +211,7 @@ private fun ProfileHeaderCard(profile: ArtistProfile, onLogout: () -> Unit = {})
                                     }
                                 )
                                 DropdownMenuItem(
-                                    text = { Text("Cerrar sesión") },
+                                    text = { Text(stringResource(R.string.profile_logout)) },
                                     onClick = {
                                         menuExpanded = false
                                         onLogout()
@@ -231,7 +234,7 @@ private fun ProfileHeaderCard(profile: ArtistProfile, onLogout: () -> Unit = {})
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                text = "Abierta a nuevos proyectos",
+                                text = stringResource(R.string.profile_open_to_work),
                                 style = MaterialTheme.typography.bodySmall,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onSurface
@@ -275,7 +278,7 @@ private fun ProfileHeaderCard(profile: ArtistProfile, onLogout: () -> Unit = {})
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.secondary),
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text("Seguir +", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Medium)
+                Text(stringResource(R.string.profile_follow), color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Medium)
             }
 
             // Pie: ubicación · idiomas · web

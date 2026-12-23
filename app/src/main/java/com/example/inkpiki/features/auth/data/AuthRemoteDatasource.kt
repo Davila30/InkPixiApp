@@ -1,11 +1,8 @@
 package com.example.inkpiki.features.auth.data
 
-import dagger.Binds
 import dagger.Lazy
-import dagger.Module
-import dagger.hilt.InstallIn
-import dagger.hilt.components.SingletonComponent
-import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import org.json.JSONObject
@@ -20,7 +17,7 @@ data class UserSession(
 )
 
 interface AuthRemoteDatasource {
-    val user: Flow<Result<UserSession>>
+    val user: StateFlow<Result<UserSession>>
     suspend fun login(email: String, password: String): Result<UserSession>
     suspend fun register(username: String, email: String, password: String): Result<UserSession>
     fun logout()
@@ -34,7 +31,7 @@ class InkPixiAuthRemoteDatasource @Inject constructor(
     private val _user = MutableStateFlow<Result<UserSession>>(
         Result.failure(Exception("No autenticado"))
     )
-    override val user: Flow<Result<UserSession>> = _user.asStateFlow()
+    override val user: StateFlow<Result<UserSession>> = _user.asStateFlow()
 
     override suspend fun login(email: String, password: String): Result<UserSession> {
         return try {
@@ -54,6 +51,8 @@ class InkPixiAuthRemoteDatasource @Inject constructor(
                 val msg = parseErrorMessage(response.errorBody()?.string(), "Credenciales incorrectas")
                 Result.failure(Exception(msg))
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Result.failure(Exception("No se pudo conectar con el servidor"))
         }
@@ -77,6 +76,8 @@ class InkPixiAuthRemoteDatasource @Inject constructor(
                 val msg = parseErrorMessage(response.errorBody()?.string(), "Error al registrar usuario")
                 Result.failure(Exception(msg))
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Result.failure(Exception("No se pudo conectar con el servidor"))
         }
@@ -94,14 +95,4 @@ class InkPixiAuthRemoteDatasource @Inject constructor(
             fallback
         }
     }
-}
-
-@Module
-@InstallIn(SingletonComponent::class)
-abstract class AuthModule {
-    @Binds
-    @Singleton
-    abstract fun bindAuthRemoteDatasource(
-        impl: InkPixiAuthRemoteDatasource
-    ): AuthRemoteDatasource
 }

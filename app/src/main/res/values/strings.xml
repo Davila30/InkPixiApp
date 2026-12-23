@@ -1,3 +1,14 @@
 <resources>
     <string name="app_name">InkPiki</string>
+    <string name="profile_tab_artworks">Obras</string>
+    <string name="profile_tab_collections">Colecciones</string>
+    <string name="profile_tab_sketches">Bocetos y proceso</string>
+    <string name="profile_upload">Subir obra</string>
+    <string name="profile_settings">Ajustes del perfil</string>
+    <string name="profile_language">Cambiar lenguaje</string>
+    <string name="profile_edit">Editar perfil</string>
+    <string name="profile_logout">Cerrar sesión</string>
+    <string name="profile_open_to_work">Abierta a nuevos proyectos</string>
+    <string name="profile_follow">Seguir +</string>
+    <string name="profile_avatar">Foto de %1$s</string>
 </resources>

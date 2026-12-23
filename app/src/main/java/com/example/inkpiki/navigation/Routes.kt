@@ -14,37 +14,38 @@ import kotlinx.serialization.Serializable
 //   composable<Routes.ArtworkDetail> { entry -> entry.toRoute<Routes.ArtworkDetail>().artworkId }
 //
 // Así el compilador comprueba que no se olvida ningún parámetro ni se escribe mal una ruta.
-object Routes {
+@Serializable
+sealed class Routes {
 
     // Pantalla de inicio de sesión (es la primera que se ve)
     @Serializable
-    data object Login
+    data object Login : Routes()
 
     // Pantalla de registro
     @Serializable
-    data object Register
+    data object Register : Routes()
 
     // Inicio: buscador y lista de obras
     @Serializable
-    data object Home
+    data object Home : Routes()
 
     // Explorar: todas las obras con búsqueda y filtro por categoría
     @Serializable
-    data object Discover
+    data object Discover : Routes()
 
     // Perfil del usuario con la sesión iniciada
     @Serializable
-    data object Profile
+    data object Profile : Routes()
 
     // Publicar una obra nueva (sin parámetros)
     @Serializable
-    data object ArtworkCreate
+    data object ArtworkCreate : Routes()
 
     // Editar una obra existente: lleva el id de la obra
     @Serializable
-    data class ArtworkEdit(val artworkId: String)
+    data class ArtworkEdit(val artworkId: String) : Routes()
 
     // Detalle de una obra: lleva el id de la obra
     @Serializable
-    data class ArtworkDetail(val artworkId: String)
+    data class ArtworkDetail(val artworkId: String) : Routes()
 }
