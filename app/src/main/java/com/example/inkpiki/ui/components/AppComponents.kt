@@ -1,5 +1,6 @@
 package com.example.inkpiki.ui.components
 
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.size
@@ -25,7 +26,7 @@ import com.example.inkpiki.ui.theme.Darkviolet
 @Composable
 fun InkPixiLogo(modifier: Modifier = Modifier) {
     Image(painter = painterResource(id = R.drawable.inkpixilogo),
-        contentDescription = "logo de InkPixi",
+        contentDescription = stringResource(R.string.logo_description),
         modifier = modifier.size(80.dp))
 }
 @Composable
@@ -51,24 +52,24 @@ fun InkPixiBottomNavigation(
         NavigationBarItem(
             selected = currentRoute == "home",
             onClick = onNavigateHome,
-            icon = { Icon(Icons.Default.Home, contentDescription = "Inicio") },
-            label = { Text("Inicio") },
+            icon = { Icon(Icons.Default.Home, contentDescription = stringResource(R.string.nav_home)) },
+            label = { Text(stringResource(R.string.nav_home)) },
             colors = navItemColors
         )
         // Pestaña Explorar
         NavigationBarItem(
             selected = currentRoute == "explore",
             onClick = onNavigateExplore,
-            icon = { Icon(Icons.Default.Explore, contentDescription = "Explorar") },
-            label = { Text("Explorar") },
+            icon = { Icon(Icons.Default.Explore, contentDescription = stringResource(R.string.nav_explore)) },
+            label = { Text(stringResource(R.string.nav_explore)) },
             colors = navItemColors
         )
         // Pestaña Perfil
         NavigationBarItem(
             selected = currentRoute == "profile",
             onClick = onNavigateProfile,
-            icon = { Icon(Icons.Default.Person, contentDescription = "Perfil") },
-            label = { Text("Perfil") },
+            icon = { Icon(Icons.Default.Person, contentDescription = stringResource(R.string.nav_profile)) },
+            label = { Text(stringResource(R.string.nav_profile)) },
             colors = navItemColors
         )
     }

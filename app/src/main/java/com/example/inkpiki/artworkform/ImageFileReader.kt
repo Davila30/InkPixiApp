@@ -1,5 +1,7 @@
 package com.example.inkpiki.artworkform
 
+import com.example.inkpiki.R
+import com.example.inkpiki.core.localization.LocalizedException
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -33,7 +35,7 @@ class ImageFileReader @Inject constructor(
             val resolver = context.contentResolver
             val original = resolver.openInputStream(uri)?.use { it.readBytes() }
             if (original == null || original.isEmpty()) {
-                return@withContext Result.failure(Exception("No se pudo leer la imagen"))
+                return@withContext Result.failure(LocalizedException(R.string.error_image_read))
             }
 
             val mimeType = resolver.getType(uri)
@@ -45,17 +47,17 @@ class ImageFileReader @Inject constructor(
 
             // Formato no admitido o demasiado grande: se recodifica como JPEG
             val jpeg = recompressAsJpeg(original)
-                ?: return@withContext Result.failure(Exception("El archivo no es una imagen válida"))
+                ?: return@withContext Result.failure(LocalizedException(R.string.error_image_invalid))
             if (jpeg.size > MAX_BYTES) {
-                return@withContext Result.failure(Exception("La imagen supera los 5 MB"))
+                return@withContext Result.failure(LocalizedException(R.string.error_image_size))
             }
             Result.success(ImageUpload(jpeg, "image/jpeg", "obra.jpg"))
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            Result.failure(Exception("No se pudo leer la imagen"))
+            Result.failure(LocalizedException(R.string.error_image_read))
         } catch (e: OutOfMemoryError) {
-            Result.failure(Exception("La imagen es demasiado grande para procesarla"))
+            Result.failure(LocalizedException(R.string.error_image_memory))
         }
     }
 

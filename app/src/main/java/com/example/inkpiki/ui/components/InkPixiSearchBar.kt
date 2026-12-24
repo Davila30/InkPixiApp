@@ -1,5 +1,7 @@
 package com.example.inkpiki.ui.components
 
+import androidx.compose.ui.res.stringResource
+import com.example.inkpiki.R
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -26,7 +28,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.inkpiki.ui.theme.InkPikiTheme
 
-// Barra de búsqueda reutilizable (estilo del mockup de "Explorar").
+// Barra de búsqueda reutilizable (estilo del mockup de Explorar).
 // No guarda el texto: lo recibe y avisa de los cambios (state hoisting),
 // así quien la use decide cómo filtrar (ViewModel, API, lista local...).
 @Composable
@@ -34,7 +36,7 @@ fun InkPixiSearchBar(
     query: String,
     onQueryChange: (String) -> Unit,
     modifier: Modifier = Modifier,
-    placeholder: String = "Buscar inspiración",
+    placeholder: String = stringResource(R.string.search_hint),
     onSearch: (String) -> Unit = {}
 ) {
     val focusManager = LocalFocusManager.current
@@ -52,7 +54,7 @@ fun InkPixiSearchBar(
             // La X solo aparece cuando hay texto
             if (query.isNotEmpty()) {
                 IconButton(onClick = { onQueryChange("") }) {
-                    Icon(imageVector = Icons.Filled.Close, contentDescription = "Borrar búsqueda")
+                    Icon(imageVector = Icons.Filled.Close, contentDescription = stringResource(R.string.search_clear))
                 }
             }
         },

@@ -1,5 +1,8 @@
 package com.example.inkpiki.features.auth.presentation.register
 
+import com.example.inkpiki.R
+import com.example.inkpiki.core.localization.UiText
+import com.example.inkpiki.core.localization.toUiText
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -23,7 +26,7 @@ class RegisterViewModel @Inject constructor(
     val confirmPasswordState = TextFieldState()
     var acceptTerms by mutableStateOf(false)
 
-    var errorMessage by mutableStateOf("")
+    var errorMessage by mutableStateOf<UiText?>(null)
     var isLoading by mutableStateOf(false)
 
     fun onRegisterClick(onSuccess: () -> Unit) {
@@ -33,37 +36,37 @@ class RegisterViewModel @Inject constructor(
         val password = passwordState.text.toString()
         val confirmPassword = confirmPasswordState.text.toString()
         if (username.isBlank() || email.isBlank() || password.isBlank()) {
-            errorMessage = "Rellena todos los campos"
+            errorMessage = UiText(R.string.error_required_fields)
             return
         }
         if (!email.contains("@")) {
-            errorMessage = "El correo no es válido"
+            errorMessage = UiText(R.string.error_invalid_email)
             return
         }
         if (password.length < 6) {
-            errorMessage = "La contraseña debe tener al menos 6 caracteres"
+            errorMessage = UiText(R.string.error_password_length)
             return
         }
         // Las dos contraseñas tienen que ser iguales
         if (password != confirmPassword) {
-            errorMessage = "Las contraseñas no coinciden"
+            errorMessage = UiText(R.string.error_password_match)
             return
         }
         if (!acceptTerms) {
-            errorMessage = "Debes aceptar los términos"
+            errorMessage = UiText(R.string.error_terms)
             return
         }
 
         viewModelScope.launch {
             isLoading = true
-            errorMessage = ""
+            errorMessage = null
             val result = authRepository.register(username, email, password)
             isLoading = false
 
             result.onSuccess {
                 onSuccess()
             }.onFailure { error ->
-                errorMessage = error.message ?: "Error al registrar"
+                errorMessage = error.toUiText(R.string.error_register)
             }
         }
     }

@@ -1,5 +1,7 @@
 package com.example.inkpiki.discover
 
+import androidx.compose.ui.res.stringResource
+import com.example.inkpiki.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -69,7 +71,7 @@ fun DiscoverScreen(
             item(span = { GridItemSpan(maxLineSpan) }) {
                 Column(modifier = Modifier.padding(top = 24.dp, bottom = 8.dp)) {
                     Text(
-                        text = "Explorar arte",
+                        text = stringResource(R.string.discover_title),
                         fontSize = 32.sp,
                         fontWeight = FontWeight.Bold,
                         lineHeight = 36.sp,
@@ -110,20 +112,20 @@ fun DiscoverScreen(
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Text(
-                            text = uiState.errorMessage ?: "",
+                            text = uiState.errorMessage?.asString().orEmpty(),
                             fontSize = 14.sp,
                             color = MaterialTheme.colorScheme.error
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                         Button(onClick = { viewModel.loadArtworks() }) {
-                            Text("Reintentar")
+                            Text(stringResource(R.string.action_retry))
                         }
                     }
                 }
             } else if (artworks.isEmpty()) {
                 item(span = { GridItemSpan(maxLineSpan) }) {
                     Text(
-                        text = "No hay obras que coincidan con tu búsqueda",
+                        text = stringResource(R.string.search_empty),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(vertical = 16.dp)

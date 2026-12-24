@@ -1,5 +1,8 @@
 package com.example.inkpiki.artDetails
 
+import com.example.inkpiki.core.localization.UiText
+import androidx.compose.ui.res.stringResource
+import com.example.inkpiki.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -9,7 +12,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.outlined.Image
-
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -66,7 +68,7 @@ fun ArtworkDetailScreen(
     } else {
         ArtworkStatus(
             onNavigateBack = onNavigateBack,
-            message = uiState.errorMessage ?: "No se ha encontrado la obra"
+            message = uiState.errorMessage ?: UiText(R.string.error_art_not_found)
         )
     }
 }
@@ -77,7 +79,7 @@ private fun ArtworkDetailContent(
     artwork: Artwork,
     isOwner: Boolean,
     isDeleting: Boolean,
-    deleteError: String?,
+    deleteError: UiText?,
     onNavigateBack: () -> Unit,
     onEdit: () -> Unit,
     onConfirmDelete: () -> Unit
@@ -87,14 +89,14 @@ private fun ArtworkDetailContent(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Detalle de obra", fontSize = 18.sp, fontWeight = FontWeight.Bold) },
+                title = { Text(stringResource(R.string.art_detail), fontSize = 18.sp, fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             tint = DarkPurple,
 
-                            contentDescription = "Volver atrás"
+                            contentDescription = stringResource(R.string.action_back)
                         )
                     }
                 },
@@ -161,15 +163,18 @@ private fun ArtworkDetailContent(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(// Autor
-                        text = "By ${artwork.authorName}",
+                        text = stringResource(R.string.art_by, if (artwork.authorName.isBlank()) stringResource(R.string.art_unknown_author) else artwork.authorName),
                         color = Color.Black,
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Medium
                     )
                 }
                 // Una obra puede tener hasta 5 categorías: se enseñan todas
-                val categoryText = artwork.categories.ifEmpty { listOf(artwork.category) }
-                    .joinToString(" · ")
+                val categoryText = when {
+                    artwork.categories.isNotEmpty() -> artwork.categories.joinToString(" · ")
+                    artwork.category.isNotBlank() -> artwork.category
+                    else -> stringResource(R.string.art_no_category)
+                }
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = categoryText,
@@ -180,7 +185,7 @@ private fun ArtworkDetailContent(
                 Spacer(modifier = Modifier.height(24.dp))
                 //Descripocon
                 Text(
-                    text = "Descripción",
+                    text = stringResource(R.string.art_description),
                     color = Color.Black,
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold
@@ -205,7 +210,7 @@ private fun ArtworkDetailContent(
                             .fillMaxWidth()
                             .height(50.dp)
                     ) {
-                        Text("Editar Publicación", fontSize = 16.sp)
+                        Text(stringResource(R.string.art_edit), fontSize = 16.sp)
                     }
 
                     Spacer(modifier = Modifier.height(12.dp))
@@ -226,14 +231,14 @@ private fun ArtworkDetailContent(
                                 color = Color(0xFFD32F2F)
                             )
                         } else {
-                            Text("Eliminar Obra", fontSize = 16.sp)
+                            Text(stringResource(R.string.art_delete), fontSize = 16.sp)
                         }
                     }
 
                     if (deleteError != null) {
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
-                            text = deleteError,
+                            text = deleteError.asString(),
                             color = Color(0xFFD32F2F),
                             fontSize = 14.sp
                         )
@@ -248,10 +253,10 @@ private fun ArtworkDetailContent(
         AlertDialog(
             onDismissRequest = { showDeleteDialog = false },
             title = {
-                Text(text = "Eliminar publicación", fontWeight = FontWeight.Bold)
+                Text(text = stringResource(R.string.art_delete_title), fontWeight = FontWeight.Bold)
             },
             text = {
-                Text(text = "¿Estás seguro de que deseas eliminar '${artwork.title}'? Esta acción es irreversible y la obra desaparecerá de la galería.")
+                Text(text = stringResource(R.string.art_delete_confirm, artwork.title))
             },
             confirmButton = {
                 TextButton(
@@ -261,14 +266,14 @@ private fun ArtworkDetailContent(
                         onConfirmDelete()
                     }
                 ) {
-                    Text("Eliminar", color = Color(0xFFD32F2F), fontWeight = FontWeight.Bold) // Texto en rojo
+                    Text(stringResource(R.string.action_delete), color = Color(0xFFD32F2F), fontWeight = FontWeight.Bold) // Texto en rojo
                 }
             },
             dismissButton = {
                 TextButton(
                     onClick = { showDeleteDialog = false }
                 ) {
-                    Text("Cancelar", color = Color.Black, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.action_cancel), color = Color.Black, fontWeight = FontWeight.Bold)
                 }
             },
             containerColor = Color.White
@@ -282,18 +287,18 @@ private fun ArtworkDetailContent(
 private fun ArtworkStatus(
     onNavigateBack: () -> Unit,
     isLoading: Boolean = false,
-    message: String = ""
+    message: UiText? = null
 ) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Detalle de obra", fontSize = 18.sp, fontWeight = FontWeight.Bold) },
+                title = { Text(stringResource(R.string.art_detail), fontSize = 18.sp, fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             tint = DarkPurple,
-                            contentDescription = "Volver atrás"
+                            contentDescription = stringResource(R.string.action_back)
                         )
                     }
                 },
@@ -315,7 +320,7 @@ private fun ArtworkStatus(
             if (isLoading) {
                 CircularProgressIndicator(color = Darkviolet)
             } else {
-                Text(message, color = Color.DarkGray, fontSize = 16.sp)
+                Text(message?.asString().orEmpty(), color = Color.DarkGray, fontSize = 16.sp)
             }
         }
     }

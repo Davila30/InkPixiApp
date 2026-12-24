@@ -52,6 +52,8 @@ configurations.all {
 }
 
 dependencies {
+    // Idiomas por aplicación: persistencia compatible desde Android 8.
+    implementation("androidx.appcompat:appcompat:1.7.1")
     implementation(libs.androidx.material3)
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.ui.graphics)

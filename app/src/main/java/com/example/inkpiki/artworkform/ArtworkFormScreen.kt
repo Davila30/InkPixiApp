@@ -1,5 +1,7 @@
 package com.example.inkpiki.artworkform
 
+import androidx.compose.ui.res.stringResource
+import com.example.inkpiki.R
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -95,7 +97,7 @@ fun ArtworkFormScreen(
             TopAppBar(
                 title = {
                     Text(
-                        text = if (state.isEditing) "Editar obra" else "Publicar obra",
+                        text = if (state.isEditing) stringResource(R.string.form_edit) else stringResource(R.string.form_create),
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold
                     )
@@ -104,7 +106,7 @@ fun ArtworkFormScreen(
                     IconButton(onClick = onNavigateBack) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Volver atrás"
+                            contentDescription = stringResource(R.string.action_back)
                         )
                     }
                 }
@@ -132,7 +134,7 @@ fun ArtworkFormScreen(
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = state.loadError ?: "",
+                        text = state.loadError?.asString().orEmpty(),
                         color = MaterialTheme.colorScheme.error
                     )
                 }
@@ -160,7 +162,7 @@ fun ArtworkFormScreen(
                             enabled = !busy,
                             modifier = Modifier.weight(1f)
                         ) {
-                            Text("Galería")
+                            Text(stringResource(R.string.form_gallery))
                         }
                         OutlinedButton(
                             onClick = {
@@ -177,12 +179,12 @@ fun ArtworkFormScreen(
                             enabled = !busy,
                             modifier = Modifier.weight(1f)
                         ) {
-                            Text("Cámara")
+                            Text(stringResource(R.string.form_camera))
                         }
                     }
                     if (state.isEditing) {
                         Text(
-                            text = "Si no eliges otra imagen se conserva la actual.",
+                            text = stringResource(R.string.form_image_keep),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -191,7 +193,7 @@ fun ArtworkFormScreen(
                     OutlinedTextField(
                         value = state.title,
                         onValueChange = viewModel::onTitleChange,
-                        label = { Text("Título") },
+                        label = { Text(stringResource(R.string.form_title)) },
                         singleLine = true,
                         enabled = !busy,
                         modifier = Modifier.fillMaxWidth()
@@ -200,7 +202,7 @@ fun ArtworkFormScreen(
                     OutlinedTextField(
                         value = state.description,
                         onValueChange = viewModel::onDescriptionChange,
-                        label = { Text("Descripción (opcional)") },
+                        label = { Text(stringResource(R.string.form_optional_description)) },
                         minLines = 3,
                         maxLines = 6,
                         enabled = !busy,
@@ -208,7 +210,7 @@ fun ArtworkFormScreen(
                     )
 
                     Text(
-                        text = "Categorías (de 1 a 5)",
+                        text = stringResource(R.string.form_categories),
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold
                     )
@@ -228,7 +230,7 @@ fun ArtworkFormScreen(
 
                     if (state.errorMessage != null) {
                         Text(
-                            text = state.errorMessage ?: "",
+                            text = state.errorMessage?.asString().orEmpty(),
                             color = MaterialTheme.colorScheme.error,
                             style = MaterialTheme.typography.bodyMedium
                         )
@@ -250,7 +252,7 @@ fun ArtworkFormScreen(
                             )
                         } else {
                             Text(
-                                text = if (state.isEditing) "Guardar cambios" else "Publicar",
+                                text = if (state.isEditing) stringResource(R.string.form_save) else stringResource(R.string.form_publish),
                                 fontSize = 16.sp
                             )
                         }
@@ -276,7 +278,7 @@ private fun ImagePreview(model: Any?) {
         if (model != null) {
             AsyncImage(
                 model = model,
-                contentDescription = "Vista previa de la imagen de la obra",
+                contentDescription = stringResource(R.string.form_image_preview),
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize()
             )
@@ -289,7 +291,7 @@ private fun ImagePreview(model: Any?) {
                     modifier = Modifier.size(56.dp)
                 )
                 Text(
-                    text = "Elige una imagen de la galería o hazla con la cámara",
+                    text = stringResource(R.string.form_choose_image),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)

@@ -1,5 +1,8 @@
 package com.example.inkpiki.artworkform
 
+import com.example.inkpiki.R
+import com.example.inkpiki.core.localization.UiText
+import com.example.inkpiki.core.localization.toUiText
 import android.net.Uri
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -21,7 +24,7 @@ data class ArtworkFormUiState(
     // true mientras se cargan los datos de la obra que se va a editar
     val isLoadingArtwork: Boolean = false,
     // Error al cargar la obra que se quiere editar (no existe, no es tuya...)
-    val loadError: String? = null,
+    val loadError: UiText? = null,
     val title: String = "",
     val description: String = "",
     val availableCategories: List<String> = emptyList(),
@@ -33,7 +36,7 @@ data class ArtworkFormUiState(
     val isPreparingImage: Boolean = false,
     val isSubmitting: Boolean = false,
     // Mensaje de validación o error de la API, visible encima del botón
-    val errorMessage: String? = null,
+    val errorMessage: UiText? = null,
     // true cuando la API ha guardado la obra: la pantalla se cierra
     val isSaved: Boolean = false
 )
@@ -72,7 +75,7 @@ class ArtworkFormViewModel @Inject constructor(
                 _uiState.value = _uiState.value.copy(availableCategories = names)
             }.onFailure { error ->
                 _uiState.value = _uiState.value.copy(
-                    errorMessage = error.message ?: "No se pudieron cargar las categorías"
+                    errorMessage = error.toUiText(R.string.error_categories)
                 )
             }
         }
@@ -86,7 +89,7 @@ class ArtworkFormViewModel @Inject constructor(
             if (artwork == null) {
                 _uiState.value = _uiState.value.copy(
                     isLoadingArtwork = false,
-                    loadError = result.exceptionOrNull()?.message ?: "No se pudo cargar la obra"
+                    loadError = result.exceptionOrNull().toUiText(R.string.error_art_load)
                 )
                 return@launch
             }
@@ -96,7 +99,7 @@ class ArtworkFormViewModel @Inject constructor(
             if (currentUserId == null || artwork.authorId != currentUserId) {
                 _uiState.value = _uiState.value.copy(
                     isLoadingArtwork = false,
-                    loadError = "Solo el autor puede editar esta obra"
+                    loadError = UiText(R.string.error_edit_owner)
                 )
                 return@launch
             }
@@ -127,7 +130,7 @@ class ArtworkFormViewModel @Inject constructor(
             selected.size < MAX_CATEGORIES -> selected + name
             else -> {
                 _uiState.value = _uiState.value.copy(
-                    errorMessage = "Una obra puede tener como máximo $MAX_CATEGORIES categorías"
+                    errorMessage = UiText(R.string.error_max_categories, MAX_CATEGORIES)
                 )
                 return
             }
@@ -148,7 +151,7 @@ class ArtworkFormViewModel @Inject constructor(
                     // Se conserva la imagen que hubiera antes
                     _uiState.value = _uiState.value.copy(
                         isPreparingImage = false,
-                        errorMessage = error.message
+                        errorMessage = error.toUiText(R.string.error_unexpected)
                     )
                 }
         }
@@ -164,13 +167,13 @@ class ArtworkFormViewModel @Inject constructor(
         val image = preparedImage
 
         val validationError = when {
-            title.isEmpty() -> "El título es obligatorio"
-            title.length > MAX_TITLE -> "El título no puede superar los $MAX_TITLE caracteres"
+            title.isEmpty() -> UiText(R.string.error_title_required)
+            title.length > MAX_TITLE -> UiText(R.string.error_title_length, MAX_TITLE)
             description.length > MAX_DESCRIPTION ->
-                "La descripción no puede superar los $MAX_DESCRIPTION caracteres"
-            state.selectedCategories.isEmpty() -> "Elige al menos una categoría"
+                UiText(R.string.error_description_length, MAX_DESCRIPTION)
+            state.selectedCategories.isEmpty() -> UiText(R.string.error_category_required)
             // Al crear la imagen es obligatoria; al editar es opcional (si no, se conserva la actual)
-            !state.isEditing && image == null -> "Elige una imagen de la galería o hazla con la cámara"
+            !state.isEditing && image == null -> UiText(R.string.form_choose_image)
             else -> null
         }
         if (validationError != null) {
@@ -196,7 +199,7 @@ class ArtworkFormViewModel @Inject constructor(
                 .onFailure { error ->
                     _uiState.value = _uiState.value.copy(
                         isSubmitting = false,
-                        errorMessage = error.message ?: "No se pudo guardar la obra"
+                        errorMessage = error.toUiText(R.string.error_save)
                     )
                 }
         }

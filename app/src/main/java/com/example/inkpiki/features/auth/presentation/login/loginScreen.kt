@@ -1,5 +1,7 @@
 package com.example.inkpiki.features.auth.presentation.login
 
+import androidx.compose.ui.res.stringResource
+import com.example.inkpiki.R
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.inkpiki.ui.theme.InkPikiTheme
 import androidx.compose.foundation.layout.Spacer
@@ -63,7 +65,7 @@ fun LoginScreen(
             Spacer(modifier = Modifier.height(24.dp))
 
             Text(
-                text = "¡Hola de nuevo!",
+                text = stringResource(R.string.auth_welcome),
                 fontSize = 28.sp,
                 fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center
@@ -72,9 +74,9 @@ fun LoginScreen(
         form = {
             OutlinedTextField(
                 state = viewModel.emailState,
-                label = { Text("Correo electrónico") },
+                label = { Text(stringResource(R.string.auth_email)) },
                 // Texto de ejemplo dentro del campo y su icono a la izquierda
-                placeholder = { Text("hola@ejemplo.com") },
+                placeholder = { Text(stringResource(R.string.auth_email_hint)) },
                 leadingIcon = { Icon(Icons.Outlined.Email, contentDescription = null) },
                 // Teclado con @ para escribir el correo
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
@@ -87,16 +89,16 @@ fun LoginScreen(
 
             OutlinedSecureTextField(
                 state = viewModel.passwordState,
-                label = { Text("Contraseña") },
+                label = { Text(stringResource(R.string.auth_password)) },
                 // Texto de ejemplo dentro del campo y su icono a la izquierda
-                placeholder = { Text("Tu contraseña") },
+                placeholder = { Text(stringResource(R.string.auth_password_hint)) },
                 leadingIcon = { Icon(Icons.Outlined.Lock, contentDescription = null) },
                 // Icono del ojo a la derecha para ver u ocultar la contraseña
                 trailingIcon = {
                     IconButton(onClick = { showPassword = !showPassword }) {
                         Icon(
                             imageVector = if (showPassword) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
-                            contentDescription = if (showPassword) "Ocultar contraseña" else "Mostrar contraseña"
+                            contentDescription = if (showPassword) stringResource(R.string.auth_hide_password) else stringResource(R.string.auth_show_password)
                         )
                     }
                 },
@@ -106,9 +108,9 @@ fun LoginScreen(
                 modifier = Modifier.fillMaxWidth()
             )
 
-            if (viewModel.errorMessage.isNotEmpty()) {
+            if (viewModel.errorMessage != null) {
                 Spacer(modifier = Modifier.height(8.dp))
-                Text(text = viewModel.errorMessage, color = Color.Red)
+                Text(text = viewModel.errorMessage?.asString().orEmpty(), color = Color.Red)
             }
 
             Spacer(modifier = Modifier.height(24.dp))
@@ -126,7 +128,7 @@ fun LoginScreen(
                         modifier = Modifier.size(20.dp)
                     )
                 } else {
-                    Text("Iniciar sesión")
+                    Text(stringResource(R.string.auth_login))
                 }
             }
 
@@ -134,7 +136,7 @@ fun LoginScreen(
                 onClick = onGoToRegister,
                 enabled = !viewModel.isLoading
             ) {
-                Text("¿No tienes cuenta? Regístrate", color = DarkPurple)
+                Text(stringResource(R.string.auth_go_register), color = DarkPurple)
             }
         }
     )

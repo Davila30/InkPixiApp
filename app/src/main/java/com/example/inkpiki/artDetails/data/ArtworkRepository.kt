@@ -1,5 +1,7 @@
 package com.example.inkpiki.artDetails.data
 
+import com.example.inkpiki.R
+import com.example.inkpiki.core.localization.LocalizedException
 import android.database.sqlite.SQLiteException
 import com.example.inkpiki.artDetails.Artwork
 import com.example.inkpiki.core.database.CachedCategory
@@ -58,20 +60,20 @@ class ArtworkRepository @Inject constructor(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            Result.failure(Exception(errorMessage(e)))
+            Result.failure(localizedError(e))
         }
     }
 
     // Una obra por su id
     suspend fun getArtwork(id: String): Result<Artwork> {
         // Si el id no es un número la obra no puede existir
-        val numericId = id.toIntOrNull() ?: return Result.failure(Exception("Obra no encontrada"))
+        val numericId = id.toIntOrNull() ?: return Result.failure(LocalizedException(R.string.error_art_not_found))
         return try {
             Result.success(api.getArtwork(numericId).toArtwork())
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            Result.failure(Exception(errorMessage(e)))
+            Result.failure(localizedError(e))
         }
     }
 
@@ -98,9 +100,9 @@ class ArtworkRepository @Inject constructor(
                 emptyList()
             }
             if (cached.isNotEmpty()) Result.success(cached.map { it.name })
-            else Result.failure(Exception(errorMessage(e)))
+            else Result.failure(localizedError(e))
         } catch (e: Exception) {
-            Result.failure(Exception(errorMessage(e)))
+            Result.failure(localizedError(e))
         }
     }
 
@@ -119,7 +121,7 @@ class ArtworkRepository @Inject constructor(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            Result.failure(Exception(errorMessage(e)))
+            Result.failure(localizedError(e))
         }
     }
 
@@ -131,7 +133,7 @@ class ArtworkRepository @Inject constructor(
         categories: List<String>,
         image: ImageUpload?
     ): Result<Artwork> {
-        val numericId = id.toIntOrNull() ?: return Result.failure(Exception("Obra no encontrada"))
+        val numericId = id.toIntOrNull() ?: return Result.failure(LocalizedException(R.string.error_art_not_found))
         return try {
             val parts = buildParts(title, description, categories, image)
             val updated = api.updateArtwork(numericId, parts).toArtwork()
@@ -140,13 +142,13 @@ class ArtworkRepository @Inject constructor(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            Result.failure(Exception(errorMessage(e)))
+            Result.failure(localizedError(e))
         }
     }
 
     // Borra una obra (la API también borra su imagen de Cloudinary)
     suspend fun deleteArtwork(id: String): Result<Unit> {
-        val numericId = id.toIntOrNull() ?: return Result.failure(Exception("Obra no encontrada"))
+        val numericId = id.toIntOrNull() ?: return Result.failure(LocalizedException(R.string.error_art_not_found))
         return try {
             val response = api.deleteArtwork(numericId)
             // Un 401, 403 o 404 no lanza excepción por sí solo: se convierte en HttpException
@@ -156,7 +158,7 @@ class ArtworkRepository @Inject constructor(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            Result.failure(Exception(errorMessage(e)))
+            Result.failure(localizedError(e))
         }
     }
 
@@ -208,21 +210,21 @@ class ArtworkRepository @Inject constructor(
     }
 
     // Elige el mensaje según el tipo de fallo
-    private fun errorMessage(e: Exception): String {
+    private fun localizedError(e: Exception): LocalizedException {
         return when {
             e is HttpException -> httpErrorMessage(e)
-            e is IOException -> "No se pudo conectar con el servidor"
-            else -> "Error inesperado"
+            e is IOException -> LocalizedException(R.string.error_network)
+            else -> LocalizedException(R.string.error_unexpected)
         }
     }
 
-    private fun httpErrorMessage(e: HttpException): String {
+    private fun httpErrorMessage(e: HttpException): LocalizedException {
         val apiMessage = readApiMessage(e)
         return when (e.code()) {
-            401 -> "Tu sesión ha caducado. Vuelve a iniciar sesión"
-            403 -> "Solo el autor de la obra puede hacer esto"
-            404 -> "Obra no encontrada"
-            else -> apiMessage ?: "Error del servidor (${e.code()})"
+            401 -> LocalizedException(R.string.error_session)
+            403 -> LocalizedException(R.string.error_owner)
+            404 -> LocalizedException(R.string.error_art_not_found)
+            else -> LocalizedException(R.string.error_server, e.code(), detail = apiMessage)
         }
     }
 
@@ -259,10 +261,10 @@ fun ArtworkDto.toArtwork(): Artwork {
         id = id.toString(),
         title = title,
         description = description ?: "",
-        authorName = author ?: "Autor desconocido",
+        authorName = author.orEmpty(),
         imageUrl = imageUrl,
         // Las tarjetas enseñan una sola categoría: la primera
-        category = allCategories.firstOrNull() ?: "Sin categoría",
+        category = allCategories.firstOrNull().orEmpty(),
         authorId = authorId,
         categories = allCategories
     )

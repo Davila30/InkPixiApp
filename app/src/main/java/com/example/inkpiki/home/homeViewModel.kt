@@ -1,5 +1,8 @@
 package com.example.inkpiki.home
 
+import com.example.inkpiki.R
+import com.example.inkpiki.core.localization.UiText
+import com.example.inkpiki.core.localization.toUiText
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -18,7 +21,7 @@ import javax.inject.Inject
 data class HomeUiState(
     val isLoading: Boolean = false,
     val artworks: List<Artwork> = emptyList(),
-    val errorMessage: String? = null,
+    val errorMessage: UiText? = null,
     val categories: List<String> = emptyList(), // Vienen de GET /api/categories
     val selectedCategory: String? = null // null = todas las categorías
 )
@@ -58,7 +61,7 @@ class homeViewModel @Inject constructor(
                     _uiState.value = _uiState.value.copy(isLoading = false, artworks = artworks)
                 }
                 .onFailure { error ->
-                    _uiState.value = _uiState.value.copy(isLoading = false, artworks = emptyList(), errorMessage = error.message)
+                    _uiState.value = _uiState.value.copy(isLoading = false, artworks = emptyList(), errorMessage = error.toUiText(R.string.error_unexpected))
                 }
         }
     }

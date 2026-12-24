@@ -1,5 +1,7 @@
 package com.example.inkpiki.ui.components
 
+import androidx.compose.ui.res.stringResource
+import com.example.inkpiki.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -75,7 +77,7 @@ fun ArtworkCard(
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
-                    text = "By ${artwork.authorName}",
+                    text = stringResource(R.string.art_by, if (artwork.authorName.isBlank()) stringResource(R.string.art_unknown_author) else artwork.authorName),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,

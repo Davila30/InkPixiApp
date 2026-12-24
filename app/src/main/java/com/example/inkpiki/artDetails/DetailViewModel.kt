@@ -1,5 +1,8 @@
 package com.example.inkpiki.artDetails
 
+import com.example.inkpiki.R
+import com.example.inkpiki.core.localization.UiText
+import com.example.inkpiki.core.localization.toUiText
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.inkpiki.artDetails.data.ArtworkRepository
@@ -14,11 +17,11 @@ import javax.inject.Inject
 data class DetailUiState(
     val isLoading: Boolean = true,
     val artwork: Artwork? = null,
-    val errorMessage: String? = null,
+    val errorMessage: UiText? = null,
     // true si la obra es del usuario con la sesión iniciada: solo él ve editar y borrar
     val isOwner: Boolean = false,
     val isDeleting: Boolean = false,
-    val deleteError: String? = null,
+    val deleteError: UiText? = null,
     // true cuando la API ha borrado la obra: la pantalla vuelve atrás
     val deleted: Boolean = false
 )
@@ -42,7 +45,7 @@ class DetailViewModel @Inject constructor(
             if (artwork == null) {
                 _uiState.value = DetailUiState(
                     isLoading = false,
-                    errorMessage = result.exceptionOrNull()?.message
+                    errorMessage = result.exceptionOrNull().toUiText(R.string.error_art_not_found)
                 )
                 return@launch
             }
@@ -74,7 +77,7 @@ class DetailViewModel @Inject constructor(
                 .onFailure { error ->
                     _uiState.value = _uiState.value.copy(
                         isDeleting = false,
-                        deleteError = error.message ?: "No se pudo borrar la obra"
+                        deleteError = error.toUiText(R.string.error_delete)
                     )
                 }
         }

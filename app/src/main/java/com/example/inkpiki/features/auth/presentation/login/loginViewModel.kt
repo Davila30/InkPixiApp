@@ -1,5 +1,8 @@
 package com.example.inkpiki.features.auth.presentation.login
 
+import com.example.inkpiki.R
+import com.example.inkpiki.core.localization.UiText
+import com.example.inkpiki.core.localization.toUiText
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -18,7 +21,7 @@ class LoginViewModel @Inject constructor(
 
     val emailState = TextFieldState()
     val passwordState = TextFieldState()
-    var errorMessage by mutableStateOf("")
+    var errorMessage by mutableStateOf<UiText?>(null)
     var isLoading by mutableStateOf(false)
 
     fun onLoginClick(onSuccess: () -> Unit) {
@@ -26,24 +29,24 @@ class LoginViewModel @Inject constructor(
         val email = emailState.text.toString()
         val password = passwordState.text.toString()
         if (email.isBlank() || password.isBlank()) {
-            errorMessage = "Rellena todos los campos"
+            errorMessage = UiText(R.string.error_required_fields)
             return
         }
         if (!email.contains("@")) {
-            errorMessage = "El correo no es válido"
+            errorMessage = UiText(R.string.error_invalid_email)
             return
         }
 
         viewModelScope.launch {
             isLoading = true
-            errorMessage = ""
+            errorMessage = null
             val result = authRepository.login(email, password)
             isLoading = false
 
             result.onSuccess {
                 onSuccess()
             }.onFailure { error ->
-                errorMessage = error.message ?: "Error al iniciar sesión"
+                errorMessage = error.toUiText(R.string.error_login)
             }
         }
     }

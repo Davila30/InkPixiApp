@@ -1,5 +1,7 @@
 package com.example.inkpiki.features.auth.presentation.register
 
+import androidx.compose.ui.res.stringResource
+import com.example.inkpiki.R
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -55,7 +57,7 @@ fun RegisterScreen(
     AuthScreenLayout(
         header = {
             Text(
-                text = "Regístrate para empezar",
+                text = stringResource(R.string.auth_register_title),
                 fontSize = 28.sp,
                 fontWeight = FontWeight.Bold,
                 color = DarkPurple,
@@ -65,9 +67,9 @@ fun RegisterScreen(
         form = {
             OutlinedTextField(
                 state = viewModel.userNameState,
-                label = { Text("Usuario") },
+                label = { Text(stringResource(R.string.auth_username)) },
                 // Texto de ejemplo dentro del campo y su icono a la izquierda
-                placeholder = { Text("Tu nombre de usuario") },
+                placeholder = { Text(stringResource(R.string.auth_username_hint)) },
                 leadingIcon = { Icon(Icons.Outlined.Person, contentDescription = null) },
                 lineLimits = TextFieldLineLimits.SingleLine,
                 enabled = !viewModel.isLoading,
@@ -78,9 +80,9 @@ fun RegisterScreen(
 
             OutlinedTextField(
                 state = viewModel.emailState,
-                label = { Text("Correo electrónico") },
+                label = { Text(stringResource(R.string.auth_email)) },
                 // Texto de ejemplo dentro del campo y su icono a la izquierda
-                placeholder = { Text("hola@ejemplo.com") },
+                placeholder = { Text(stringResource(R.string.auth_email_hint)) },
                 leadingIcon = { Icon(Icons.Outlined.Email, contentDescription = null) },
                 // Teclado con @ para escribir el correo
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
@@ -93,16 +95,16 @@ fun RegisterScreen(
 
             OutlinedSecureTextField(
                 state = viewModel.passwordState,
-                label = { Text("Contraseña") },
+                label = { Text(stringResource(R.string.auth_password)) },
                 // Texto de ejemplo dentro del campo y su icono a la izquierda
-                placeholder = { Text("Mínimo 6 caracteres") },
+                placeholder = { Text(stringResource(R.string.auth_password_min)) },
                 leadingIcon = { Icon(Icons.Outlined.Lock, contentDescription = null) },
                 // Icono del ojo a la derecha para ver u ocultar la contraseña
                 trailingIcon = {
                     IconButton(onClick = { showPassword = !showPassword }) {
                         Icon(
                             imageVector = if (showPassword) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
-                            contentDescription = if (showPassword) "Ocultar contraseña" else "Mostrar contraseña"
+                            contentDescription = if (showPassword) stringResource(R.string.auth_hide_password) else stringResource(R.string.auth_show_password)
                         )
                     }
                 },
@@ -117,16 +119,16 @@ fun RegisterScreen(
             // Campo para repetir la contraseña y comprobar que está bien escrita
             OutlinedSecureTextField(
                 state = viewModel.confirmPasswordState,
-                label = { Text("Confirma tu contraseña") },
+                label = { Text(stringResource(R.string.auth_confirm_password)) },
                 // Texto de ejemplo dentro del campo y su icono a la izquierda
-                placeholder = { Text("Repite tu contraseña") },
+                placeholder = { Text(stringResource(R.string.auth_repeat_password)) },
                 leadingIcon = { Icon(Icons.Outlined.Lock, contentDescription = null) },
                 // Icono del ojo a la derecha para ver u ocultar la contraseña
                 trailingIcon = {
                     IconButton(onClick = { showPassword = !showPassword }) {
                         Icon(
                             imageVector = if (showPassword) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
-                            contentDescription = if (showPassword) "Ocultar contraseña" else "Mostrar contraseña"
+                            contentDescription = if (showPassword) stringResource(R.string.auth_hide_password) else stringResource(R.string.auth_show_password)
                         )
                     }
                 },
@@ -148,13 +150,13 @@ fun RegisterScreen(
                     enabled = !viewModel.isLoading
                 )
                 Text(
-                    text = "Acepto los términos y condiciones",
+                    text = stringResource(R.string.auth_terms),
                     modifier = Modifier.weight(1f)
                 )
             }
 
-            if (viewModel.errorMessage.isNotEmpty()) {
-                Text(text = viewModel.errorMessage, color = Color.Red)
+            if (viewModel.errorMessage != null) {
+                Text(text = viewModel.errorMessage?.asString().orEmpty(), color = Color.Red)
             }
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -172,7 +174,7 @@ fun RegisterScreen(
                         modifier = Modifier.size(20.dp)
                     )
                 } else {
-                    Text("Crear cuenta")
+                    Text(stringResource(R.string.auth_register))
                 }
             }
 
@@ -180,7 +182,7 @@ fun RegisterScreen(
                 onClick = onBackToLogin,
                 enabled = !viewModel.isLoading
             ) {
-                Text("¿Ya tienes cuenta? Inicia sesión", color = DarkPurple)
+                Text(stringResource(R.string.auth_go_login), color = DarkPurple)
             }
         }
     )

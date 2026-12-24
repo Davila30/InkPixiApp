@@ -1,5 +1,6 @@
 package com.example.inkpiki.home
 
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -93,7 +94,7 @@ fun HomeScreen(
                     )
                     FeaturedIllustrationsPlaceholder()
                     Text(
-                        text = "Recién llegadas al cuaderno",
+                        text = stringResource(R.string.home_recent),
                         fontSize = 22.sp,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onBackground,
@@ -124,20 +125,20 @@ fun HomeScreen(
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Text(
-                            text = uiState.errorMessage ?: "",
+                            text = uiState.errorMessage?.asString().orEmpty(),
                             fontSize = 14.sp,
                             color = MaterialTheme.colorScheme.error
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                         Button(onClick = { viewModel.loadArtworks() }) {
-                            Text("Reintentar")
+                            Text(stringResource(R.string.action_retry))
                         }
                     }
                 }
             } else if (artworks.isEmpty()) {
                 item(span = { GridItemSpan(maxLineSpan) }) {
                     Text(
-                        text = "No hay obras que coincidan con tu búsqueda",
+                        text = stringResource(R.string.search_empty),
                         fontSize = 14.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(vertical = 16.dp)
@@ -209,7 +210,7 @@ fun HomeHeader() {
 
     )
     Text(
-        text = "Hoy, déjate llevar por una idea.",
+        text = stringResource(R.string.home_greeting),
         fontSize = 32.sp,
         fontWeight = FontWeight.Bold,
         lineHeight = 36.sp,
@@ -234,7 +235,7 @@ fun ActionButtons(
                 .weight(1f)
                 .height(48.dp)
         ) {
-            Text("Abrir la galería", color = MaterialTheme.colorScheme.onPrimary, fontSize = 14.sp)
+            Text(stringResource(R.string.home_gallery), color = MaterialTheme.colorScheme.onPrimary, fontSize = 14.sp)
         }
         OutlinedButton(
             onClick = onCreateArtwork,
@@ -245,7 +246,7 @@ fun ActionButtons(
                 .weight(1f)
                 .height(48.dp)
         ) {
-            Text("Crear mi portfolio", color = MaterialTheme.colorScheme.primary, fontSize = 14.sp)
+            Text(stringResource(R.string.home_portfolio), color = MaterialTheme.colorScheme.primary, fontSize = 14.sp)
         }
     }
 }
@@ -261,7 +262,7 @@ fun FeaturedIllustrationsPlaceholder() {
     ) {
         Image(
             painter = painterResource(id = R.drawable.fotoinicio),
-            contentDescription = "Fotode inicio",
+            contentDescription = stringResource(R.string.home_image),
             contentScale = ContentScale.Fit,
             modifier = Modifier.fillMaxSize()
         )
