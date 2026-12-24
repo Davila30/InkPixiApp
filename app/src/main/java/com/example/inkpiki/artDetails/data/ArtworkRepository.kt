@@ -7,6 +7,8 @@ import com.example.inkpiki.core.database.CategoryDao
 import com.example.inkpiki.features.auth.data.repository.AuthRepository
 import com.example.inkpiki.profile.ArtistProfile
 import com.example.inkpiki.profile.MyProfile
+import com.example.inkpiki.profile.ProfileError
+import com.example.inkpiki.profile.ProfileLoadException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -160,12 +162,27 @@ class ArtworkRepository @Inject constructor(
 
     // Perfil del usuario con la sesión iniciada y sus obras (GET /api/users/me)
     suspend fun getMyProfile(): Result<MyProfile> {
+        val session = auth.user.value.getOrNull()
+            ?: return Result.failure(ProfileLoadException(ProfileError.SESSION_REQUIRED))
+
         return try {
-            Result.success(api.getMyProfile().toMyProfile())
+            val response = api.getMyProfile()
+            // La sesión puede cambiar mientras Retrofit espera la respuesta.
+            if (auth.user.value.getOrNull() != session) {
+                Result.failure(ProfileLoadException(ProfileError.SESSION_REQUIRED))
+            } else {
+                Result.success(response.toMyProfile(expectedUserId = session.id))
+            }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            Result.failure(Exception(errorMessage(e)))
+            val reason = when {
+                e is HttpException && e.code() == 401 -> ProfileError.SESSION_REQUIRED
+                e is HttpException && e.code() == 404 -> ProfileError.NOT_FOUND
+                e is IOException -> ProfileError.NETWORK
+                else -> ProfileError.UNEXPECTED
+            }
+            Result.failure(ProfileLoadException(reason))
         }
     }
 
@@ -252,7 +269,10 @@ fun ArtworkDto.toArtwork(): Artwork {
 }
 
 // Convierte el perfil de la API en los modelos del perfil
-fun MeDto.toMyProfile(): MyProfile {
+fun MeDto.toMyProfile(expectedUserId: Int): MyProfile {
+    // No se acepta un perfil de otro usuario, aunque la API lo devuelva por error.
+    require(id == expectedUserId)
+
     return MyProfile(
         profile = ArtistProfile(
             fullName = fullName?.ifBlank { null } ?: username,
@@ -260,8 +280,11 @@ fun MeDto.toMyProfile(): MyProfile {
             location = location?.ifBlank { null },
             bio = portfolio?.description?.ifBlank { null },
             portfolioTitle = portfolio?.title?.ifBlank { null },
-            avatarUrl = avatarUrl
+            avatarUrl = avatarUrl?.ifBlank { null }
         ),
-        artworks = (artworks ?: emptyList()).map { it.toArtwork() }
+        artworks = artworks.orEmpty()
+            .filter { it.authorId == expectedUserId }
+            .distinctBy { it.id }
+            .map { it.toArtwork() }
     )
 }

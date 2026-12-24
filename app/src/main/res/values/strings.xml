@@ -11,4 +11,20 @@
     <string name="profile_open_to_work">Abierta a nuevos proyectos</string>
     <string name="profile_follow">Seguir +</string>
     <string name="profile_avatar">Foto de %1$s</string>
+    <string name="profile_title">Mi perfil</string>
+    <string name="profile_my_artworks">Mis obras</string>
+    <string name="profile_refresh">Actualizar perfil</string>
+    <string name="profile_loading">Cargando tu perfil…</string>
+    <string name="profile_session_required">Tu sesión ha caducado o no está iniciada. Vuelve a iniciar sesión.</string>
+    <string name="profile_not_found">No encontramos tu perfil.</string>
+    <string name="profile_network_error">No se pudo conectar con el servidor. Comprueba tu conexión.</string>
+    <string name="profile_error">No se pudo cargar tu perfil.</string>
+    <string name="profile_back_to_login">Volver al inicio de sesión</string>
+    <string name="profile_retry">Reintentar</string>
+    <string name="profile_empty_artworks">Aún no tienes obras publicadas</string>
+    <string name="profile_empty_hint">Comparte tu primera ilustración en InkPixi.</string>
+    <plurals name="profile_artwork_count">
+        <item quantity="one">%d obra publicada</item>
+        <item quantity="other">%d obras publicadas</item>
+    </plurals>
 </resources>

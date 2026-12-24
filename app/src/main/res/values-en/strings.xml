@@ -10,4 +10,20 @@
     <string name="profile_open_to_work">Open to new projects</string>
     <string name="profile_follow">Follow +</string>
     <string name="profile_avatar">Photo of %1$s</string>
+    <string name="profile_title">My profile</string>
+    <string name="profile_my_artworks">My artworks</string>
+    <string name="profile_refresh">Refresh profile</string>
+    <string name="profile_loading">Loading your profile…</string>
+    <string name="profile_session_required">Your session has expired or you are not signed in. Please sign in again.</string>
+    <string name="profile_not_found">We could not find your profile.</string>
+    <string name="profile_network_error">Could not connect to the server. Check your connection.</string>
+    <string name="profile_error">Could not load your profile.</string>
+    <string name="profile_back_to_login">Back to sign in</string>
+    <string name="profile_retry">Try again</string>
+    <string name="profile_empty_artworks">No published artworks yet</string>
+    <string name="profile_empty_hint">Share your first illustration on InkPixi.</string>
+    <plurals name="profile_artwork_count">
+        <item quantity="one">%d published artwork</item>
+        <item quantity="other">%d published artworks</item>
+    </plurals>
 </resources>

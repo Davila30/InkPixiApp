@@ -2,7 +2,6 @@ package com.example.inkpiki.profile
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.inkpiki.artDetails.Artwork
 import com.example.inkpiki.artDetails.data.ArtworkRepository
 import com.example.inkpiki.features.auth.data.repository.AuthRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -11,18 +10,14 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-// Estado de la pantalla de perfil
 data class ProfileUiState(
     val isLoading: Boolean = true,
-    val profile: ArtistProfile? = null,
-    // Obras del usuario con la sesión iniciada (GET /api/users/me)
-    val artworks: List<Artwork> = emptyList(),
-    val errorMessage: String? = null,
-    // Pestaña seleccionada: 0 = Obras, 1 = Colecciones, 2 = Bocetos y proceso
-    val selectedTab: Int = 0
+    val content: MyProfile? = null,
+    val error: ProfileError? = null
 )
 
 @HiltViewModel
@@ -34,53 +29,50 @@ class ProfileViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(ProfileUiState())
     val uiState: StateFlow<ProfileUiState> = _uiState.asStateFlow()
 
+    private val refreshRequests = MutableStateFlow(0)
+
     init {
-        // El perfil se vuelve a pedir cada vez que se crea, edita o borra una obra
-        // (repository.changes) y cuando cambia el usuario de la sesión (otro usuario inicia sesión).
         viewModelScope.launch {
-            combine(repository.changes, auth.user) { _, session -> session.getOrNull()?.id }
-                .collectLatest { userId ->
-                    if (userId == null) {
-                        // Sin sesión: se vacía para no enseñar datos del usuario anterior
-                        _uiState.value = ProfileUiState(isLoading = false)
-                    } else {
-                        fetchProfile()
-                    }
+            // Una sola vía de carga: al cambiar la sesión, las obras o al reintentar.
+            // collectLatest cancela la petición anterior y evita respuestas fuera de orden.
+            combine(auth.user, repository.changes, refreshRequests) { session, _, _ ->
+                session.getOrNull()
+            }.collectLatest { session ->
+                if (session == null) {
+                    _uiState.value = ProfileUiState(
+                        isLoading = false,
+                        error = ProfileError.SESSION_REQUIRED
+                    )
+                    return@collectLatest
                 }
+
+                // Nunca conservamos los datos de la cuenta anterior durante una carga.
+                _uiState.value = ProfileUiState()
+                val result = repository.getMyProfile()
+
+                // Comprobación adicional por si cambia la sesión durante la petición.
+                if (auth.user.value.getOrNull() != session) return@collectLatest
+
+                _uiState.value = result.fold(
+                    onSuccess = { ProfileUiState(isLoading = false, content = it) },
+                    onFailure = {
+                        ProfileUiState(
+                            isLoading = false,
+                            error = (it as? ProfileLoadException)?.reason ?: ProfileError.UNEXPECTED
+                        )
+                    }
+                )
+            }
         }
     }
 
-    // Pide el perfil a la API. Se usa también en el botón de reintentar
     fun loadProfile() {
-        viewModelScope.launch { fetchProfile() }
+        refreshRequests.update { it + 1 }
     }
 
-    private suspend fun fetchProfile() {
-        _uiState.value = _uiState.value.copy(isLoading = true, errorMessage = null)
-
-        val result = repository.getMyProfile()
-        val me = result.getOrNull()
-        if (me == null) {
-            _uiState.value = _uiState.value.copy(
-                isLoading = false,
-                errorMessage = result.exceptionOrNull()?.message ?: "No se pudo cargar el perfil"
-            )
-        } else {
-            _uiState.value = _uiState.value.copy(
-                isLoading = false,
-                profile = me.profile,
-                artworks = me.artworks
-            )
-        }
-    }
-
-    fun onTabSelected(index: Int) {
-        _uiState.value = _uiState.value.copy(selectedTab = index)
-    }
-
-    // Cierra la sesión: la pantalla se encarga de volver al login
     fun logout(onLogout: () -> Unit) {
         viewModelScope.launch {
+            _uiState.value = ProfileUiState(isLoading = false, error = ProfileError.SESSION_REQUIRED)
             auth.logout()
             onLogout()
         }
